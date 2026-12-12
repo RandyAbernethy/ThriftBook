@@ -1,5 +1,8 @@
 # The Programmer’s Guide to Apache Thrift
 
+[![CI status](https://github.com/RandyAbernethy/ThriftBook/actions/workflows/examples.yml/badge.svg?branch=master)](https://github.com/RandyAbernethy/ThriftBook/actions/workflows/examples.yml)
+[![Latest release](https://img.shields.io/github/v/release/RandyAbernethy/ThriftBook)](https://github.com/RandyAbernethy/ThriftBook/releases)
+
 Examples for [The Programmer’s Guide to Apache Thrift](https://www.manning.com/books/programmers-guide-to-apache-thrift), by Randy Abernethy. The examples use the [Apache Thrift 0.25.0 release](https://thrift.apache.org/download) for the compiler and language runtimes.
 
 - [Part I](part1) introduces Thrift, its architecture, and debugging.

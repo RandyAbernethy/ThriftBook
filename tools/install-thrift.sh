@@ -14,8 +14,29 @@ printf '%s  %s\n' "$checksum" "$archive" | sha256sum -c -
 tar -xf "$archive" -C "$workdir"
 source_dir="$workdir/thrift-$version"
 
+# OpenSSL 3 loads BIO error strings during initialization. Keep the explicit
+# call for older OpenSSL releases and LibreSSL.
+ssl_source="$source_dir/lib/c_glib/src/thrift/c_glib/transport/thrift_ssl_socket.c"
+if ! grep -Fxq '  ERR_load_BIO_strings();' "$ssl_source"; then
+    printf 'Expected the legacy BIO error string initializer in %s\n' "$ssl_source" >&2
+    exit 1
+fi
+sed -i '/^  ERR_load_BIO_strings();$/c\
+#if OPENSSL_VERSION_NUMBER < 0x30000000L || defined(LIBRESSL_VERSION_NUMBER)\
+  ERR_load_BIO_strings();\
+#endif' "$ssl_source"
+
+# Prefer the POSIX poll header, with sys/poll.h as the fallback.
+sed -i '/^#include <poll\.h>$/ {
+    N
+    N
+    s/\n#endif\n#ifdef HAVE_SYS_POLL_H$/\n#elif defined(HAVE_SYS_POLL_H)/
+}' "$source_dir/lib/cpp/src/thrift/transport/"{TSocket,TServerSocket,TSSLSocket,TNonblockingServerSocket}.cpp
+
+# Thrift defines its own library install path. ClangTools is only used for lint targets.
 cmake -S "$source_dir" -B "$workdir/build" \
-    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" -DLIB_INSTALL_DIR:STRING=lib \
+    -DCMAKE_DISABLE_FIND_PACKAGE_ClangTools=ON \
     -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DBUILD_TUTORIALS=OFF \
     -DWITH_LIBEVENT=ON -DWITH_ZLIB=ON -DWITH_OPENSSL=ON -DWITH_C_GLIB=ON \
     -DWITH_QT5=OFF -DWITH_JAVA=OFF -DWITH_PYTHON=OFF -DWITH_NODEJS=OFF -DWITH_JAVASCRIPT=OFF
