@@ -86,11 +86,12 @@ def running(directory, *command, env=None, shutdown_signal=signal.SIGTERM):
 
 def wait_for(process, condition, description, timeout=20):
     deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline and process.poll() is None:
+    while time.monotonic() < deadline and (process is None or process.poll() is None):
         if condition():
             return
         time.sleep(0.05)
-    raise RuntimeError(f"Timed out waiting for {description} (exit status {process.poll()})")
+    status = f" (exit status {process.poll()})" if process is not None else ""
+    raise RuntimeError(f"Timed out waiting for {description}{status}")
 
 
 def listening(port):

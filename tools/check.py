@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 from check_extended import EXTENDED
-from lesson_runner import PYTHON, ROOT, available_port, build, check, server
+from lesson_runner import PYTHON, ROOT, available_port, build, check, server, wait_for
 
 PYTHON_IDLS = {
     "part1/debugging/iferror": "hello_name.thrift",
@@ -245,6 +245,28 @@ def check_services_simple(directory):
         check(directory, "Twitter rank", *java(directory, "SimpleClient"))
 
 
+def check_processor_events(directory):
+    reply = ("Site at rank 2: Twitter\n"
+             "Application exception: rank must be positive\n"
+             "Twitter rank: 2\n")
+    success = ("preWrite", "postWrite")
+    calls = (("GetSiteByRank", success),
+             ("GetSiteByRank", ("handlerError",)),
+             ("GetSiteRankByName", success))
+    expected = []
+    for call_id, (method, outcome) in enumerate(calls, start=1):
+        callbacks = ("getContext", "preRead", "postRead", *outcome, "freeContext")
+        expected.extend(f"[processor] {call_id} SocialLookup.{method} {event}" for event in callbacks)
+
+    with server(directory, "./server") as (_, output):
+        check(directory, reply, "./client")
+        # The client can receive the last reply before freeContext runs.
+        wait_for(None, lambda: expected[-1] in output().splitlines(), "the last processor callback", timeout=5)
+        events = [line for line in output().splitlines() if line.startswith("[processor] ")]
+        if events != expected:
+            raise RuntimeError(f"Unexpected processor trace\nExpected {expected}\nObserved {events}")
+
+
 def check_evolution(directory):
     with server(directory, PYTHON, "evolved_server.py"):
         check(directory, "Twitter rank : 2", PYTHON, "evolved_client.py")
@@ -345,6 +367,7 @@ CORE = {
     "servers-factories": ("part2/servers/factories", check_servers_factories),
     "servers-multiservice": ("part2/servers/multiservice", check_servers_multiservice),
     "services-simple": ("part2/services/simple", check_services_simple),
+    "processor-events": ("part2/services/processor-events", check_processor_events),
     "evolution": ("part2/services/evolution", check_evolution),
     "inherit": ("part2/services/inherit", check_inherit),
     "types-recursive": ("part2/types/recursive", check_types_recursive),

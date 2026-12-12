@@ -35,6 +35,8 @@ part2/servers/simple/client
 part2/servers/simple/server
 part2/services/inherit/client
 part2/services/inherit/server
+part2/services/processor-events/client
+part2/services/processor-events/server
 part2/transports/borrow/borrow
 part2/transports/disk/file_trans
 part2/transports/layers/client
