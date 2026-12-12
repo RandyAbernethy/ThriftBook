@@ -1,0 +1,14 @@
+{
+  "name": "thriftbook-examples",
+  "private": true,
+  "scripts": {
+    "build": "npm run build:node && npm run build:browser",
+    "build:node": "cd nodejs && thrift --gen js:node hello.thrift && thrift --gen js:node mux.thrift && thrift --gen js:node trade.thrift",
+    "build:browser": "cd js && thrift --gen js:node hello.thrift && thrift --gen js:node helloExc.thrift && thrift --gen js hello.thrift && thrift --gen js helloExc.thrift && mkdir -p gen-js/jquery && thrift --gen js:jquery -out gen-js/jquery helloExc.thrift && cp \"${THRIFT_SHARE:-/usr/local/share/thrift}/thrift.js\" gen-js/ && cp ../node_modules/jquery/dist/jquery.min.js gen-js/"
+  },
+  "dependencies": {
+    "jquery": "3.7.1",
+    "node-int64": "0.4.0",
+    "thrift": "0.25.0"
+  }
+}

@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import sys
 import pika
 import time
@@ -13,10 +13,7 @@ connection = pika.BlockingConnection(
 channel = connection.channel()
 channel.queue_declare(queue='trade_reports')
 
-trans = TTransport.TMemoryBuffer()
-proto = TCompactProtocol.TCompactProtocol(trans)
 tr = ttypes.TradeReport()
-trans.open()
 
 for seq_num in range(1,20):
     time.sleep(seq_num%4)
@@ -26,13 +23,12 @@ for seq_num in range(1,20):
     tr.size = 500
     tr.seq_num = seq_num
 
-    trans.cstringio_buf.seek(0)
-    trans.cstringio_buf.truncate();
+    trans = TTransport.TMemoryBuffer()
+    proto = TCompactProtocol.TCompactProtocol(trans)
     tr.write(proto)
-    trans.flush()
     channel.basic_publish(exchange='',
                           routing_key='trade_reports',
-                          body=trans.cstringio_buf.getvalue())
+                          body=trans.getvalue())
     print("Sent trade for " + tr.symbol)
 
 connection.close()

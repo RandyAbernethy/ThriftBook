@@ -1,20 +1,23 @@
 TARGET = disk_ser_z
 IDL = radio_observation.thrift
-SRC = disk_ser_z.cpp gen-cpp/*.cpp
+SRC = disk_ser_z.cpp gen-cpp/radio_observation_types.cpp
 
-CC = g++
 LIBS = -lthrift -lthriftz -lz
-CFLAGS = -Wall -std=c++11
-THRIFT = thrift -gen cpp
+CXXFLAGS ?= -Wall -std=c++17
+THRIFT ?= thrift
 
 all: disk_ser_z
 
-gen-cpp/*.cpp: $(IDL)
-	$(THRIFT) $(IDL)
+GENERATED_HEADERS = gen-cpp/radio_observation_types.h
 
-disk_ser_z: $(SRC)
-	$(CC) -o $@ $(SRC) $(CFLAGS) $(LIBS)
+gen-cpp/radio_observation_types.cpp $(GENERATED_HEADERS) &: $(IDL)
+	$(THRIFT) --gen cpp $<
+
+disk_ser_z: $(SRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(SRC) $(LIBS) $(LDLIBS)
 
 clean:
 	$(RM) -r gen-cpp
 	$(RM) $(TARGET)
+
+.PHONY: all clean

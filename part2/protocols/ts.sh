@@ -1,18 +1,7 @@
 #!/bin/sh
-./proto_write_times
-./proto_write_times m b
-./proto_write_times m c
-./proto_write_times m j
-rm /tmp/thrift_data 
-./proto_write_times f b 
-rm /tmp/thrift_data
-./proto_write_times f b b
-rm /tmp/thrift_data
-./proto_write_times f c 
-rm /tmp/thrift_data
-./proto_write_times f c b
-rm /tmp/thrift_data
-./proto_write_times f j 
-rm /tmp/thrift_data
-./proto_write_times f j b
-
+set -eu
+for protocol in b c j; do
+    ./proto_write_times m "$protocol"
+    ./proto_write_times f "$protocol"
+    ./proto_write_times f "$protocol" b
+done

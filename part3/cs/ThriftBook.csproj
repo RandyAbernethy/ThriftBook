@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ThriftExecutable Condition="'$(ThriftExecutable)' == ''">thrift</ThriftExecutable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ApacheThrift" Version="0.25.0" />
+    <PackageReference Include="System.Net.Http.WinHttpHandler" Version="10.0.16" />
+  </ItemGroup>
+
+  <Target Name="GenerateThrift" BeforeTargets="CoreCompile">
+    <MakeDir Directories="$(IntermediateOutputPath)gen-netstd" />
+    <Exec Command="&quot;$(ThriftExecutable)&quot; --gen netstd:net10 -out &quot;$(IntermediateOutputPath)gen-netstd&quot; hello.thrift" />
+    <Exec Command="&quot;$(ThriftExecutable)&quot; --gen netstd:net10 -out &quot;$(IntermediateOutputPath)gen-netstd&quot; tradeStream.thrift" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)gen-netstd/**/*.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

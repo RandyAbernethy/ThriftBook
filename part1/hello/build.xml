@@ -1,23 +1,18 @@
 <project default="all">
+    <import file="../../tools/java-example.xml"/>
     <target name="clean">
+        <delete dir="${classes.dir}"/>
         <delete dir="gen-java"/>
-        <delete>
-            <fileset dir="." includes="*.class"/>
-        </delete>
     </target>
-   
-    <target name="compile">
-        <exec executable="thrift">
-            <arg line="-gen java"/>
-            <arg value="hello.thrift"/>
-        </exec>
-        <javac includeantruntime="false" classpath="/usr/local/lib/libthrift-1.0.0.jar:/usr/share/java/slf4j-api.jar:/usr/share/java/slf4j-nop.jar" srcdir="gen-java" destdir="gen-java"/>
-        <javac includeantruntime="false" classpath="/usr/local/lib/libthrift-1.0.0.jar:gen-java" srcdir="." destdir="."/>
+
+    <target name="compile" depends="java-deps">
+        <generate-java idl="hello.thrift"/>
+        <compile-java/>
     </target>
-   
-    <target name="run">
-        <java classname="HelloClient" classpath="/usr/local/lib/libthrift-1.0.0.jar:/usr/share/java/slf4j-api.jar:/usr/share/java/slf4j-nop.jar:gen-java:."/>
+
+    <target name="run" depends="compile">
+        <java classname="HelloClient" classpathref="example.classpath" fork="true" failonerror="true"/>
     </target>
-   
-    <target name="all" depends="clean,compile"/>
+
+    <target name="all" depends="compile"/>
 </project>

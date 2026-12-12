@@ -1,4 +1,4 @@
-#include "gen-cpp/HelloSvc.h"
+#include "gen-cpp-old/HelloSvc.h"
 #include <thrift/transport/TSocket.h>
 #include <thrift/transport/TBufferTransports.h>
 #include <thrift/protocol/TJSONProtocol.h>
@@ -18,8 +18,13 @@ int main() {
     auto client = make_shared<HelloSvcClient>(proto);
 
     trans->open();
-    int msg = client->hello_func("Zaphod", "Beeblebrox");
-    std::cout << "[Client] received: " << msg << std::endl;
+    try {
+        int msg = client->hello_func("Zaphod", "Beeblebrox");
+        std::cout << "[Client] received: " << msg << std::endl;
+    } catch (const apache::thrift::TException& error) {
+        std::cerr << "[Client] incompatible response: " << error.what() << std::endl;
+        return 1;
+    }
     trans->close();
 }
 

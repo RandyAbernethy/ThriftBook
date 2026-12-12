@@ -1,5 +1,10 @@
 {
+    "name": "thriftbook/hello-php",
     "require": {
-        "apache/thrift": "0.10.0"
+        "php": ">=8.1",
+        "apache/thrift": "0.25.0"
+    },
+    "autoload": {
+        "classmap": ["gen-php/"]
     }
 }

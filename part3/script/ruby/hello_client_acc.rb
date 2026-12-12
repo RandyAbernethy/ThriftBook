@@ -13,12 +13,14 @@ begin
   trans_ep.open()
 
   start = Time.now
-  100000.times {res = client.getMessage('world')}
+  count = ARGV.empty? ? 100000 : Integer(ARGV[0])
+  count.times {client.getMessage('world')}
   stop = Time.now
 
   puts 'time: ' + (stop - start).to_s
   trans_ep.close()
 rescue Thrift::Exception => tx
   print 'Thrift::Exception: ', tx.message, "\n"
+  exit 1
 end
 

@@ -16,5 +16,6 @@ begin
   trans_ep.close()
 rescue Thrift::Exception => tx
   print 'Thrift::Exception: ', tx.message, "\n"
+  exit 1
 end
 

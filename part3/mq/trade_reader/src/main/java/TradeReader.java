@@ -1,42 +1,38 @@
-import com.rabbitmq.client.ConnectionFactory;
-import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.Channel;
-import com.rabbitmq.client.QueueingConsumer;
-
+import com.rabbitmq.client.Connection;
+import com.rabbitmq.client.ConnectionFactory;
+import com.rabbitmq.client.DeliverCallback;
+import java.io.IOException;
+import java.util.concurrent.CountDownLatch;
 import org.apache.thrift.TException;
-import org.apache.thrift.transport.TTransportException;
-import org.apache.thrift.transport.TMemoryBuffer;
 import org.apache.thrift.protocol.TCompactProtocol;
+import org.apache.thrift.transport.TMemoryInputTransport;
 
 public class TradeReader {
-    private final static String QUEUE_NAME = "trade_reports";
+    private static final String QUEUE_NAME = "trade_reports";
 
-    public static void main(String[] argv)
-        throws java.io.IOException,
-               java.lang.InterruptedException,
-               java.util.concurrent.TimeoutException,
-               TException,
-               TTransportException {
-
+    public static void main(String[] args) throws Exception {
         ConnectionFactory factory = new ConnectionFactory();
         factory.setHost("localhost");
-        Connection connection = factory.newConnection();
-        Channel channel = connection.createChannel();
-        channel.queueDeclare(QUEUE_NAME, false, false, false, null);
-        QueueingConsumer consumer = new QueueingConsumer(channel);
-        channel.basicConsume(QUEUE_NAME, true, consumer);
+        CountDownLatch stopped = new CountDownLatch(1);
 
-        System.out.println("Waiting for trade reports...");
-        while (true) {
-            QueueingConsumer.Delivery delivery = consumer.nextDelivery();
-            byte[] data = delivery.getBody();
-            TMemoryBuffer trans = new TMemoryBuffer(data.length);
-            trans.write(data, 0, data.length);
-            TCompactProtocol proto = new TCompactProtocol(trans);
-            TradeReport tr = new TradeReport();
-            tr.read(proto);
-            System.out.println("[" + tr.seq_num + "] " + tr.symbol + 
-                               " @ " + tr.price + " x " + tr.size);
+        try (Connection connection = factory.newConnection();
+             Channel channel = connection.createChannel()) {
+            channel.queueDeclare(QUEUE_NAME, false, false, false, null);
+
+            DeliverCallback onTrade = (consumerTag, delivery) -> {
+                try {
+                    TradeReport trade = new TradeReport();
+                    trade.read(new TCompactProtocol(new TMemoryInputTransport(delivery.getBody())));
+                    System.out.println("[" + trade.seq_num + "] " + trade.symbol +
+                                       " @ " + trade.price + " x " + trade.size);
+                } catch (TException e) {
+                    throw new IOException("Could not read trade report", e);
+                }
+            };
+            channel.basicConsume(QUEUE_NAME, true, onTrade, tag -> stopped.countDown());
+            System.out.println("Waiting for trade reports...");
+            stopped.await();
         }
     }
 }

@@ -1,6 +1,7 @@
 // Apache Thrift File Transport in C++
 
 #include <thrift/transport/TSimpleFileTransport.h>
+#include <fstream>
 #include <iostream>
 #include <cstring>
 
@@ -13,6 +14,10 @@ struct Trade {
 };
 
 int main() {
+    if (!std::ofstream("data", std::ios::binary)) {
+        std::cerr << "Could not create data" << std::endl;
+        return 1;
+    }
     TSimpleFileTransport trans_out("data", false, true);
     Trade trade{ "F", 13.10, 2500 };
     trans_out.write(reinterpret_cast<const uint8_t *>(&trade), sizeof(trade));

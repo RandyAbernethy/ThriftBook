@@ -8,10 +8,10 @@
     Name: <input type="text" id="name_in">
     <input type="button" id="get_msg" value="Get Message" >
     <div id="output"></div>
-    <script src="http://code.jquery.com/jquery-1.12.4.js"></script>	
-    <script src="bower_components/thrift/lib/js/src/thrift.js"></script>
-    <script src="gen-js/helloExc_types.js"></script>
-    <script src="gen-js/helloError.js"></script>
+    <script src="gen-js/jquery.min.js"></script>
+    <script src="gen-js/thrift.js"></script>
+    <script src="gen-js/jquery/helloExc_types.js"></script>
+    <script src="gen-js/jquery/helloError.js"></script>
     <script>
       (function() {
         var transport = new Thrift.TXHRTransport("/hello");
@@ -21,10 +21,10 @@
         var $out = $("#output");
         $("#get_msg")
           .click(function(){						
-            client.getMessage($name.val(), function(){})   		   
-              .success(function(result) { $out.html(result); })		
-              .error(function(xhr, status, e) { $out.html(e.msg || e); })
-              .complete(function() { $out.append("<br>Complete"); });
+            client.getMessage($name.val(), function() {})
+              .done(function(result) { $out.text(result); })
+              .fail(function(xhr, status, error) { $out.text(error.msg || error); })
+              .always(function() { $out.append("<br>Complete"); });
           });
       })();
     </script>

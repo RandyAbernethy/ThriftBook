@@ -3,22 +3,25 @@ IDL = hello.thrift
 SVRSRC = hello_server.cpp gen-cpp/helloSvc.cpp
 CLISRC = hello_client.cpp gen-cpp/helloSvc.cpp
 
-CC = g++
 LIBS = -lthrift
-CFLAGS = -Wall -std=c++11
-THRIFT = thrift -gen cpp
+CXXFLAGS ?= -Wall -std=c++17
+THRIFT ?= thrift
 
 all: server client
 
-gen-cpp/helloSvc.cpp: $(IDL)
-	$(THRIFT) $(IDL)
+GENERATED_HEADERS = gen-cpp/helloSvc.h gen-cpp/hello_types.h
 
-server: $(SVRSRC)
-	$(CC) -o $@ $(SVRSRC) $(CFLAGS) $(LIBS)
+gen-cpp/helloSvc.cpp $(GENERATED_HEADERS) &: $(IDL)
+	$(THRIFT) --gen cpp $<
 
-client: $(CLISRC)
-	$(CC) -o $@ $(CLISRC) $(CFLAGS) $(LIBS)
-	
+server: $(SVRSRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(SVRSRC) $(LIBS) $(LDLIBS)
+
+client: $(CLISRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(CLISRC) $(LIBS) $(LDLIBS)
+
 clean:
 	$(RM) -r gen-cpp
 	$(RM) $(TARGET)
+
+.PHONY: all clean

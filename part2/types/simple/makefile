@@ -2,19 +2,22 @@ TARGET = udt
 IDL = simple_udt.thrift
 SRC = simple_udt.cpp gen-cpp/simple_udt_types.cpp
 
-CC = g++
 LIBS = -lthrift
-CFLAGS = -Wall -std=c++11
-THRIFT = thrift -gen cpp
+CXXFLAGS ?= -Wall -std=c++17
+THRIFT ?= thrift
 
 all: udt
 
-gen-cpp/simple_udt_types.cpp: $(IDL)
-	$(THRIFT) $(IDL)
+GENERATED_HEADERS = gen-cpp/simple_udt_types.h
 
-udt: $(SRC)
-	$(CC) -o $@ $(SRC) $(CFLAGS) $(LIBS)
+gen-cpp/simple_udt_types.cpp $(GENERATED_HEADERS) &: $(IDL)
+	$(THRIFT) --gen cpp $<
+
+udt: $(SRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(SRC) $(LIBS) $(LDLIBS)
 
 clean:
 	$(RM) -r gen-cpp
 	$(RM) $(TARGET)
+
+.PHONY: all clean

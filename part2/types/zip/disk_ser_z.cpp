@@ -5,6 +5,7 @@
 #include <thrift/transport/TZlibTransport.h>
 #include <thrift/protocol/TBinaryProtocol.h>
 #include <memory>
+#include <fstream>
 #include <iostream>
 
 using namespace apache::thrift::transport;
@@ -43,7 +44,7 @@ int main(int argc, char *argv[]) {
     try {
         std::cout << "Reading from uncompressed file: " << argv[1] << std::endl;
         shared_ptr<TTransport> trans =
-            make_shared<TSimpleFileTransport>(argv[1], true, true);
+            make_shared<TSimpleFileTransport>(argv[1], true, false);
         auto proto = make_shared<TBinaryProtocol>(trans);
         trans->open();
         RadioObservation ro;
@@ -52,8 +53,12 @@ int main(int argc, char *argv[]) {
         DumpRadioObservation(ro);
 
         std::string out_file(argv[1]); out_file += ".z";
-        std::cout << "\nWritting to compressed file: " << out_file << std::endl;
-        trans = make_shared<TSimpleFileTransport>(out_file, true, true);
+        std::cout << "\nWriting to compressed file: " << out_file << std::endl;
+        if (!std::ofstream(out_file, std::ios::binary)) {
+            std::cerr << "Could not create " << out_file << std::endl;
+            return 1;
+        }
+        trans = make_shared<TSimpleFileTransport>(out_file, false, true);
         trans = make_shared<TZlibTransport>(trans, 1024, 1024, 1024, 1024, 9);
         proto = make_shared<TBinaryProtocol>(trans);
         trans->open();
@@ -62,7 +67,7 @@ int main(int argc, char *argv[]) {
         trans->close();
 
         std::cout << "\nVerifying compressed file: " << out_file << std::endl;
-        trans = make_shared<TSimpleFileTransport>(out_file, true, true);
+        trans = make_shared<TSimpleFileTransport>(out_file, true, false);
         trans = make_shared<TZlibTransport>(trans);
         proto = make_shared<TBinaryProtocol>(trans);
         trans->open();
@@ -70,8 +75,9 @@ int main(int argc, char *argv[]) {
         ro_check.read(proto.get());
         trans->close();
         DumpRadioObservation(ro_check);
-    } catch (std::exception ex) {
+    } catch (const std::exception& ex) {
         std::cerr << "Error: " << ex.what() << std::endl;
+        return 1;
     }
 }
 

@@ -1,7 +1,4 @@
--cp /usr/lib/haxe/lib/thrift/git/lib/haxe/src
 -cp gen-haxe
+-lib uuid:2.4.1
 -main Hello
--cpp bin
--D HXCPP_M64
-
-
+-neko hello.n

@@ -3,6 +3,7 @@
 #include <thrift/Thrift.h>
 #include <thrift/transport/TTransportException.h>
 #include <thrift/transport/TSimpleFileTransport.h>
+#include <fstream>
 #include <iostream>
 #include <exception>					
 #include <memory>
@@ -22,8 +23,11 @@ int main(int argc, char ** argv)
       std::unique_ptr<TTransport> trans;
       if (argc > 1)					
         trans.reset(new TSimpleFileTransport("data", false, false));
-      else
+      else {
+        if (!std::ofstream("data", std::ios::binary))
+            throw TTransportException("failed to create data");
         trans.reset(new TSimpleFileTransport("data", false, true));
+      }
       Trade trade{"F", 13.10, 2500};
       trans->write((const uint8_t *)&trade, sizeof(trade));
       trans->close();

@@ -3,7 +3,7 @@ const bool b1 = 1		//True
 const bool b2 = false
 const bool b3 = true
 
-const byte i1 = 42      			
+const i8 i1 = 42
 const i16 i2 = -42
 const i32 i3 = +42
 const i64 i4 = 0x4f		//Hex (lower case x only)

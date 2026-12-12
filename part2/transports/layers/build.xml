@@ -1,17 +1,16 @@
 <project default="all">
+    <import file="../../../tools/java-example.xml"/>
     <target name="clean">
-        <delete>
-            <fileset dir="." includes="*.class"/>
-        </delete>
+        <delete dir="${classes.dir}"/>
     </target>
-   
-    <target name="compile">
-        <javac includeantruntime="false" classpath="/usr/local/lib/libthrift-1.0.0.jar:gen-java" srcdir="." destdir="."/>
+
+    <target name="compile" depends="java-deps">
+        <compile-java/>
     </target>
-   
-    <target name="run">
-        <java classname="ServerFrame" classpath="/usr/local/lib/libthrift-1.0.0.jar:/usr/share/java/slf4j-api.jar:/usr/share/java/slf4j-nop.jar:gen-java:."/>
+
+    <target name="run" depends="compile">
+        <java classname="ServerFrame" classpathref="example.classpath" fork="true" failonerror="true"/>
     </target>
-   
-    <target name="all" depends="clean,compile"/>
+
+    <target name="all" depends="compile"/>
 </project>

@@ -16,11 +16,12 @@ class HelloHandler(helloSvc.Iface):
 
 handler = HelloHandler()
 proc = helloSvc.Processor(handler)
-trans_svr = TSocket.TServerSocket(port=9090)
+port = int(sys.argv[1]) if len(sys.argv) > 1 else 9090
+trans_svr = TSocket.TServerSocket(port=port)
 trans_fac = TTransport.TBufferedTransportFactory()
 proto_fac = TBinaryProtocol.TBinaryProtocolFactory()
 server = TServer.TSimpleServer(proc, trans_svr, trans_fac, proto_fac)
 
-print("[Server] Started")
+print(f"[Server] Listening on port {port}")
 server.serve()
 

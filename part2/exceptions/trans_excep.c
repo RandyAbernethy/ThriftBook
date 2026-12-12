@@ -1,6 +1,6 @@
 //c_glib memory transport demo
 //Build with: 
-//gcc trans_excep.c `pkg-config --cflags thrift_c_glib --libs thrift_c_glib`
+// make trans_excep_c
 #include <thrift/c_glib/transport/thrift_memory_buffer.h>
 #include <stdio.h>
 
@@ -20,8 +20,7 @@ int main(int argc, char ** argv) {
    trade.price = 13.10;
    trade.size = 2500;
 
-   //Initialize glib type system and allocate an Apache Thrift Memory Transport
-   g_type_init();
+   //Allocate an Apache Thrift Memory Transport
    ThriftMemoryBuffer *trans = g_object_new(THRIFT_TYPE_MEMORY_BUFFER, "buf_size", size, NULL);
    if (NULL == trans) {
       printf("Failed to create Memory Transport\n");
@@ -29,7 +28,7 @@ int main(int argc, char ** argv) {
    }
 
    //Open the transport
-   if (FALSE == thrift_memory_buffer_open(THRIFT_TRANSPORT(trans), &error)) {
+   if (FALSE == thrift_transport_open(THRIFT_TRANSPORT(trans), &error)) {
       result = -1;
       printf("Open failed\n");
       if (NULL != error){
@@ -42,7 +41,7 @@ int main(int argc, char ** argv) {
    }
 
    //Write to the transport
-   if (FALSE == thrift_memory_buffer_write(THRIFT_TRANSPORT(trans),
+   if (FALSE == thrift_transport_write(THRIFT_TRANSPORT(trans),
                                            (gpointer)&trade,
                                            sizeof(trade), 
                                            &error)) {
@@ -59,7 +58,7 @@ int main(int argc, char ** argv) {
    printf("Wrote Trade(%zu): %s %d @ %lf\n", sizeof(trade), trade.symbol, trade.size, trade.price);
 
    //Flush the transport
-   if (FALSE == thrift_memory_buffer_flush(THRIFT_TRANSPORT(trans), &error)) {
+   if (FALSE == thrift_transport_flush(THRIFT_TRANSPORT(trans), &error)) {
       result = -1;
       printf("Flush failed\n");
       if (NULL != error){
@@ -72,7 +71,7 @@ int main(int argc, char ** argv) {
    }
 
    //Read a trade from the memory transport 
-   if (sizeof(trade) != thrift_memory_buffer_read(THRIFT_TRANSPORT(trans), 
+   if (sizeof(trade) != thrift_transport_read(THRIFT_TRANSPORT(trans),
                                                   (gpointer)&trade,
                                                   sizeof(trade), 
                                                   &error)) {
@@ -89,7 +88,7 @@ int main(int argc, char ** argv) {
    printf("Read  Trade(%zu): %s %d @ %lf\n", sizeof(trade), trade.symbol, trade.size, trade.price);
 
    //Clean up
-   thrift_memory_buffer_close(THRIFT_TRANSPORT(trans), &error);
+   thrift_transport_close(THRIFT_TRANSPORT(trans), &error);
    g_object_unref(trans);
    return 0;
 }

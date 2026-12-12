@@ -3,21 +3,22 @@ BINSRC = bin_file_write.cpp
 MEMSRC = bin_mem.cpp
 PROTOSRC = proto_write_times.cpp
 
-CC = g++
 LIBS = -lthrift
-CFLAGS = -Wall -std=c++11
+CXXFLAGS ?= -Wall -std=c++17
 
 all: bin_file_write bin_mem proto_write_times
 
 bin_file_write: $(BINSRC)
-	$(CC) -o $@ $(BINSRC) $(CFLAGS) $(LIBS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(BINSRC) $(LIBS) $(LDLIBS)
 
 bin_mem: $(MEMSRC)
-	$(CC) -o $@ $(MEMSRC) $(CFLAGS) $(LIBS)
-	
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(MEMSRC) $(LIBS) $(LDLIBS)
+
 proto_write_times: $(PROTOSRC)
-	$(CC) -o $@ $(PROTOSRC) $(CFLAGS) $(LIBS)
-	
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(PROTOSRC) $(LIBS) $(LDLIBS)
+
 clean:
 	$(RM) $(TARGET)
-	$(RM) data
+	$(RM) data data.benchmark
+
+.PHONY: all clean

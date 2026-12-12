@@ -17,9 +17,9 @@ public class AsyncServer {
 
     private static class FloorQuoteReq {
         public String symbol;
-        public AsyncMethodCallback callback; 
+        public AsyncMethodCallback<TradeReporting.TradeReport> callback;
 
-        public FloorQuoteReq(String s, AsyncMethodCallback amc) {
+        public FloorQuoteReq(String s, AsyncMethodCallback<TradeReporting.TradeReport> amc) {
             symbol = s;
             callback = amc; 
         }
@@ -73,7 +73,7 @@ public class AsyncServer {
         }
 
         @Override
-        public void get_last_sale(String symbol, AsyncMethodCallback callback)
+        public void get_last_sale(String symbol, AsyncMethodCallback<TradeReporting.TradeReport> callback)
                 throws org.apache.thrift.TException {
             if (symbol.length() < 3) {
                 manual.add(new FloorQuoteReq(symbol, callback));
@@ -98,7 +98,7 @@ public class AsyncServer {
                 .protocolFactory(new TBinaryProtocol.Factory())
                 .minWorkerThreads(4)
                 .maxWorkerThreads(4));
-        System.out.println("[Server] listening of port 9090");
+        System.out.println("[Server] listening on port 9090");
         server.serve();
     }
 }

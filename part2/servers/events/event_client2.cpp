@@ -13,8 +13,8 @@ using std::shared_ptr;
 class ThriftProxy {
 public:
     ThriftProxy() :
-        trans = make_shared<TSocket>("localhost", 9090),
-        proto = make_shared<TCompactProtocol>(trans),
+        trans(std::make_shared<TBufferedTransport>(std::make_shared<TSocket>("localhost", 9090))),
+        proto(std::make_shared<TCompactProtocol>(trans)),
         client_(proto) 
     {
         trans->open();

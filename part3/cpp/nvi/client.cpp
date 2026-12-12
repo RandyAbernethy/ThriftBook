@@ -5,6 +5,7 @@
 #include <thrift/protocol/TBinaryProtocol.h>
 #include <memory>
 #include <iostream>
+#include <string>
 
 using namespace apache::thrift::transport;
 using namespace apache::thrift::protocol;
@@ -12,7 +13,7 @@ using namespace apache::thrift::protocol;
 using std::shared_ptr;
 using std::make_shared;
 
-int main() {
+int main(int argc, char** argv) {
     shared_ptr<TTransport> trans;
     trans = make_shared<TSocket>("localhost", 8585);
     trans = make_shared<TBufferedTransport>(trans);
@@ -24,8 +25,10 @@ int main() {
     trade.symbol = "F";
     trade.price = 13.10;
     trade.size = 2500;
-    for (auto i = 0; i < 1000000; ++i) {
+    const int count = argc > 1 ? std::stoi(argv[1]) : 1000000;
+    for (int i = 0; i < count; ++i) {
         client.report_trade(trade);
     }
     trans->close();
+    std::cout << "Reported " << count << " trades" << std::endl;
 }

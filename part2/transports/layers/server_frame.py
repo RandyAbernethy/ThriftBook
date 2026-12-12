@@ -12,10 +12,10 @@ while (True):
     trans = TTransport.TFramedTransport(trans_ep)
     data = trans.read(1024*8)
     print("[Server] handling request: %s" % (data))
-    trans.write("Hello Thrift!");
+    trans.write(b"Hello Thrift!")
     trans.flush()
     trans.close() 
-    if data[:4] == "STOP":
+    if data.startswith(b"STOP"):
         break
 
 print("[Server] exiting")

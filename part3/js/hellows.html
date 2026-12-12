@@ -8,13 +8,13 @@
     Name: <input type="text" id="name_in">
     <input type="button" id="get_msg" value="Get Message" >
     <div id="output"></div>
-    <script src="bower_components/thrift/lib/js/src/thrift.js"></script>
+    <script src="gen-js/thrift.js"></script>
     <script src="gen-js/helloSvc.js"></script>
     <script>
       (function() {
          var loc = window.location;					
          var wsUrl = ((loc.protocol === "https:") ? "wss://" : "ws://") + 
-                      loc.hostname + ":" + loc.port + loc.pathname;	
+                      loc.host + "/hello";
         var transport = new Thrift.TWebSocketTransport(wsUrl);		
         var protocol  = new Thrift.TJSONProtocol(transport);
         var client    = new helloSvcClient(protocol);

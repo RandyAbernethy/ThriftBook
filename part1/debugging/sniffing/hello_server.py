@@ -1,5 +1,4 @@
 import logging
-logging.basicConfig()
 import sys
 sys.path.append("gen-py")
 
@@ -14,13 +13,16 @@ class HelloHandler:
         print("[Server] Handling client request")
         return "Hello " + fname + " " + lname
 
-handler = HelloHandler()
-proc = HelloSvc.Processor(handler)
-trans_svr = TSocket.TServerSocket(port=9090)
-trans_fac = TTransport.TBufferedTransportFactory()
-proto_fac = TBinaryProtocol.TBinaryProtocolFactory()
-server = TProcessPoolServer.TProcessPoolServer(proc, trans_svr, trans_fac, proto_fac)
 
-print("[Server] Started")
-server.serve()
+if __name__ == "__main__":
+    logging.basicConfig()
+    handler = HelloHandler()
+    proc = HelloSvc.Processor(handler)
+    trans_svr = TSocket.TServerSocket(port=9090)
+    trans_fac = TTransport.TBufferedTransportFactory()
+    proto_fac = TBinaryProtocol.TBinaryProtocolFactory()
+    server = TProcessPoolServer.TProcessPoolServer(proc, trans_svr, trans_fac, proto_fac)
+
+    print("[Server] Started")
+    server.serve()
 

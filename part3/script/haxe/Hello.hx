@@ -10,12 +10,13 @@ class Hello {
             var proto = new TBinaryProtocol(trans_buf);
             var client = new HelloSvcImpl(proto, proto);
 
-            trans_ep.open();
+            trans_buf.open();
             var msg = client.getMessage("World!");
-            trans_ep.close();
+            trans_buf.close();
             trace(msg);
         } catch(error : TException) {
             trace('Error: $error');
+            Sys.exit(1);
         }
     }
 }

@@ -1,170 +1,139 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Threading;
-using Thrift.Transport;
+using System.Threading.Channels;
+using System.Threading.Tasks;
+using PNWF;
+using Thrift;
+using Thrift.Processor;
 using Thrift.Protocol;
 using Thrift.Server;
+using Thrift.Transport;
+using Thrift.Transport.Server;
 
-namespace tradeServer
+internal static class TradeServer
 {
-  /// <summary>
-  /// Simulate trade events
-  /// 
-  /// This class requries each client connection to be hosted by a seperate 
-  /// thread. A thread local event is used as a key to return a unique 
-  /// trade queue for each connection.
-  /// </summary>
-  public static class TradeEventGenerator
-  {
-    //Thread Local Attribute
-    public static ThreadLocal<EventWaitHandle> tradeEvent = new ThreadLocal<EventWaitHandle>(() =>
+    private sealed class TradeFeed : ITProcessorFactory, ITServerEventHandler
     {
-      return new EventWaitHandle(false, EventResetMode.AutoReset);
-    });
+        private readonly ConcurrentDictionary<TTransport, Channel<List<Trade>>> subscribers = new();
+        private long nextTradeId;
 
-    //Attributes
-    private static int nextTradeId = 0;
-    private static ConcurrentDictionary<EventWaitHandle, ConcurrentQueue<PNWF.Trade>> clients =
-      new ConcurrentDictionary<EventWaitHandle, ConcurrentQueue<PNWF.Trade>>();
-
-    //Methods
-    public static void WaitForTrades() { TradeEventGenerator.tradeEvent.Value.WaitOne(); }
-    public static ConcurrentQueue<PNWF.Trade> GetTrades() { return clients[TradeEventGenerator.tradeEvent.Value]; }
-    public static void Subscribe(ConcurrentQueue<PNWF.Trade> trades) { clients[TradeEventGenerator.tradeEvent.Value] = trades; }
-    public static void Unsubscribe() { ConcurrentQueue<PNWF.Trade> trades; clients.TryRemove(TradeEventGenerator.tradeEvent.Value, out trades); }
-
-    //Background trade generator thread entry point
-    public static void ThreadProc()
-    {
-      int[] delay = { 7000, 3000, 4000, 5000 };
-      int delayIndex = 0;
-      while (true)
-      {
-        Thread.Sleep(delay[++delayIndex % delay.Length]);
-        List<PNWF.Trade> trades = GetMockTrades();
-        foreach (KeyValuePair<EventWaitHandle, ConcurrentQueue<PNWF.Trade>> pair in clients)
+        // Each connection gets its own processor and queue. It can wait for a
+        // trade asynchronously even if a later request resumes on another thread.
+        public ITAsyncProcessor GetAsyncProcessor(TTransport transport, TServer server)
         {
-          foreach (PNWF.Trade trade in trades)
-          {
-            pair.Value.Enqueue(trade);
-          }
-          pair.Key.Set();
+            var channel = Channel.CreateBounded<List<Trade>>(new BoundedChannelOptions(8)
+            {
+                SingleReader = true,
+                SingleWriter = true,
+                FullMode = BoundedChannelFullMode.DropOldest
+            });
+            subscribers[transport] = channel;
+            return new TradeStream.AsyncProcessor(new TradeStreamHandler(channel.Reader));
         }
-      }
+
+        public Task PreServeAsync(CancellationToken cancellationToken)
+        {
+            Console.WriteLine("Server ready to receive connections");
+            return Task.CompletedTask;
+        }
+
+        public Task<object> CreateContextAsync(
+            TProtocol input, TProtocol output, CancellationToken cancellationToken)
+        {
+            Console.WriteLine("Client connected");
+            return Task.FromResult<object>(input.Transport);
+        }
+
+        public Task DeleteContextAsync(
+            object context, TProtocol input, TProtocol output, CancellationToken cancellationToken)
+        {
+            if ((context as TTransport ?? input?.Transport) is { } transport &&
+                subscribers.TryRemove(transport, out var channel))
+            {
+                channel.Writer.TryComplete();
+                Console.WriteLine("Client disconnected");
+            }
+
+            return Task.CompletedTask;
+        }
+
+        public Task ProcessContextAsync(
+            object context, TTransport transport, CancellationToken cancellationToken)
+        {
+            Console.WriteLine("Waiting for next client trade request");
+            return Task.CompletedTask;
+        }
+
+        public async Task PublishAsync(CancellationToken cancellationToken)
+        {
+            int[] delays = { 3000, 4000, 5000, 7000 };
+            int index = 0;
+            while (true)
+            {
+                await Task.Delay(delays[index++ % delays.Length], cancellationToken);
+                var now = DateTime.Now;
+                var timestamp = new TimeStamp
+                {
+                    Year = (short)now.Year, Month = (short)now.Month, Day = (short)now.Day,
+                    Hour = (short)now.Hour, Minute = (short)now.Minute, Second = (short)now.Second,
+                    Micros = now.Millisecond * 1000
+                };
+                var trades = new List<Trade>
+                {
+                    new Trade
+                    {
+                        Id = ++nextTradeId, Fish = "Halibut", Price = 45.75,
+                        Amount = new FishSizeUnit { Kilograms = 50 },
+                        Market = Market.SanFrancisco, Date_time = timestamp
+                    }
+                };
+                if (nextTradeId % 3 == 0)
+                {
+                    trades.Add(new Trade
+                    {
+                        Id = ++nextTradeId, Fish = "Salmon", Price = 65.42,
+                        Amount = new FishSizeUnit { Pounds = 31 },
+                        Market = Market.Anchorage, Date_time = timestamp
+                    });
+                }
+
+                foreach (var channel in subscribers.Values)
+                    channel.Writer.TryWrite(trades);
+            }
+        }
     }
 
-    //Internal operations
-    private static List<PNWF.Trade> GetMockTrades()
+    private sealed class TradeStreamHandler(ChannelReader<List<Trade>> trades) : TradeStream.IAsync
     {
-      List<PNWF.Trade> trades = new List<PNWF.Trade>();
-
-      PNWF.Trade trade = new PNWF.Trade();
-      trade.Id = ++nextTradeId;
-      trade.Fish = "Halibut";
-      trade.Price = 45.75;
-      trade.Amount = new PNWF.FishSizeUnit();
-      trade.Amount.Kilograms = 50;
-      trade.Market = PNWF.Market.SanFrancisco;
-      trade.Date_time = new PNWF.TimeStamp();
-      DateTime now = DateTime.Now;
-      trade.Date_time.Year = (short)now.Year;
-      trade.Date_time.Month = (short)now.Month;
-      trade.Date_time.Day = (short)now.Day;
-      trade.Date_time.Hour = (short)now.Hour;
-      trade.Date_time.Minute = (short)now.Minute;
-      trade.Date_time.Second = (short)now.Second;
-      trade.Date_time.Micros = now.Millisecond * 1000;
-      trades.Add(trade);
-      if (nextTradeId % 3 == 0)
-      {
-        PNWF.Trade trade2 = new PNWF.Trade();
-        trade2.Id = ++nextTradeId;
-        trade2.Fish = "Salmon";
-        trade2.Price = 65.42;
-        trade2.Amount = new PNWF.FishSizeUnit();
-        trade2.Amount.Pounds = 31;
-        trade2.Market = PNWF.Market.Anchorage;
-        trade2.Date_time = trade.Date_time;
-        trades.Add(trade2);
-      }
-      return trades;
+        public async Task<List<Trade>> GetNextTrade(string fishFilter, CancellationToken cancellationToken)
+        {
+            var batch = await trades.ReadAsync(cancellationToken);
+            return string.IsNullOrEmpty(fishFilter) ? batch : batch.FindAll(trade => trade.Fish == fishFilter);
+        }
     }
-  }
 
-  /// <summary>
-  /// Long polling Trade Stream RPC Service implementation
-  /// </summary>
-  public class TradeStreamHandler : PNWF.TradeStream.Iface
-  {
-    //Methods
-    public List<PNWF.Trade> GetNextTrade(string fish_filter)
+    public static async Task RunAsync(CancellationToken cancellationToken)
     {
-      //Wait for trades
-      TradeEventGenerator.WaitForTrades();
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var feed = new TradeFeed();
+        var transport = new TNamedPipeServerTransport(
+            "TradeStream", new TConfiguration(), NamedPipeServerFlags.OnlyLocalClients, 4);
+        var server = new TThreadPoolAsyncServer(
+            feed, transport, new TTransportFactory(), new TCompactProtocol.Factory());
+        server.SetEventHandler(feed);
 
-      //Recover thread specific trade queue
-      ConcurrentQueue<PNWF.Trade> trades = TradeEventGenerator.GetTrades();
-
-      //Move the trades into the return list an return it to the client
-      List<PNWF.Trade> returnTrades = new List<PNWF.Trade>();
-      PNWF.Trade trade;
-      while (trades.TryDequeue(out trade))
-      {
-        if (fish_filter.Length == 0 || fish_filter.CompareTo(trade.Fish) == 0)
-          returnTrades.Add(trade);
-      }
-      return returnTrades;
+        var publishing = feed.PublishAsync(stop.Token);
+        try
+        {
+            await server.ServeAsync(stop.Token);
+        }
+        finally
+        {
+            stop.Cancel();
+            try { await publishing; }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
+        }
     }
-  }
-
-  /// <summary>
-  /// Server Event Handler used to subscribe and unsubscribe each client 
-  /// connection to the trade stream
-  /// </summary>
-  public class TradeServerEventHandler : TServerEventHandler
-  {
-    public void preServe()
-    {
-      Console.WriteLine("Server ready to receive connections");
-    }
-    public Object createContext(Thrift.Protocol.TProtocol input, Thrift.Protocol.TProtocol output)
-    {
-      Console.WriteLine("Client connected");
-      TradeEventGenerator.Subscribe(new ConcurrentQueue<PNWF.Trade>());
-      return null;
-    }
-    public void deleteContext(Object serverContext, Thrift.Protocol.TProtocol input, Thrift.Protocol.TProtocol output)
-    {
-      Console.WriteLine("Client disconnected");
-      TradeEventGenerator.Unsubscribe();
-    }
-    public void processContext(Object serverContext, Thrift.Transport.TTransport transport)
-    {
-      Console.WriteLine("Waiting for next client trade request");
-    }
-  };
-
-  class Program
-  {
-    static void Main(string[] args)
-    {
-      //Start the background mock trade generator thread
-      (new Thread(TradeEventGenerator.ThreadProc)).Start();
-
-      //Create the Service Handler and Processor
-      TradeStreamHandler handler = new TradeStreamHandler();
-      PNWF.TradeStream.Processor proc = new PNWF.TradeStream.Processor(handler);
-
-      //Setup the I/O stack factories
-      TServerTransport trans = new TNamedPipeServerTransport("TradeStream");
-      TTransportFactory transFac = new TTransportFactory();
-      TProtocolFactory protoFac = new TCompactProtocol.Factory();
-
-      //Setup the server and register the event handler
-      TServer server = new TThreadedServer(proc, trans, transFac, protoFac);
-      server.setEventHandler(new TradeServerEventHandler());
-      server.Serve();
-    }
-  }
 }

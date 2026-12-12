@@ -4,26 +4,32 @@ SVRSRC = excep_server.cpp gen-cpp/TradeHistory.cpp gen-cpp/excep_types.cpp
 CLISRC = excep_client.cpp gen-cpp/TradeHistory.cpp gen-cpp/excep_types.cpp
 TESRC = trans_excep.cpp
 
-CC = g++
 LIBS = -lthrift
-CFLAGS = -Wall -std=c++11
-THRIFT = thrift -gen cpp
+CXXFLAGS ?= -Wall -std=c++17
+THRIFT ?= thrift
 
 all: client server trans_excep
 
-gen-cpp/TradeHistory.cpp gen-cpp/excep_types.cpp: $(IDL)
-	$(THRIFT) $(IDL)
+GENERATED_HEADERS = gen-cpp/TradeHistory.h gen-cpp/excep_types.h
 
-server: $(SVRSRC)
-	$(CC) -o $@ $(SVRSRC) $(CFLAGS) $(LIBS)
+gen-cpp/TradeHistory.cpp gen-cpp/excep_types.cpp $(GENERATED_HEADERS) &: $(IDL)
+	$(THRIFT) --gen cpp $<
 
-client: $(CLISRC)
-	$(CC) -o $@ $(CLISRC) $(CFLAGS) $(LIBS)
-	
+server: $(SVRSRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(SVRSRC) $(LIBS) $(LDLIBS)
+
+client: $(CLISRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(CLISRC) $(LIBS) $(LDLIBS)
+
 trans_excep: $(TESRC)
-	$(CC) -o $@ $(TESRC) $(CFLAGS) $(LIBS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(TESRC) $(LIBS) $(LDLIBS)
+
+trans_excep_c: trans_excep.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $$(pkg-config --cflags --libs gobject-2.0) -lthrift_c_glib $(LDLIBS)
 
 clean:
 	$(RM) -r gen-cpp
-	$(RM) $(TARGET)
+	$(RM) $(TARGET) trans_excep_c
 	$(RM) data
+
+.PHONY: all clean

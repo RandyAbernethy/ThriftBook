@@ -1,40 +1,141 @@
-The Programmer's Guide to Apache Thrift
-=======================================
+# The Programmer’s Guide to Apache Thrift
 
-Source for the examples in: The Programmer's Guide to Apache Thrift
+Examples for [The Programmer’s Guide to Apache Thrift](https://www.manning.com/books/programmers-guide-to-apache-thrift), by Randy Abernethy. The examples use the [Apache Thrift 0.25.0 release](https://thrift.apache.org/download) for the compiler and language runtimes.
 
-http://www.manning.com/abernethy/
+- [Part I](part1) introduces Thrift, its architecture, and debugging.
+- [Part II](part2) builds up transports, protocols, IDL, types, services, and servers.
+- [Part III](part3) covers the language libraries, web services, and messaging.
+- [Tools](tools) includes the development scripts and Thrift IDL highlighting.
 
-The book is organized into three parts:
+## Build and test
 
-Part I - Apache Thrift Overview
--------------------------------
+On Linux or WSL with Podman and Trivy installed, build the development image and
+run the core suite.
 
-A high level introduction to Apache Thrift and its architecture. Examples from this part are hello worldish. This part also covers basic Apache Thrift setup and debugging.
+```sh
+make check-image
+podman run --rm localhost/thrift-book:0.25.0 make check
+```
 
-Part II - Programming Apache Thrift
------------------------------------
+The image contains the compiler, C and C++ libraries, JDK 21, Maven, Ant, and
+Python 3. The build verifies downloaded release checksums and sets the image’s
+OCI creation time from the actual build start. The image check requires zero
+HIGH or CRITICAL findings in both the image and its unpacked filesystem.
 
-This part digs into each layer of the Apache Thrift framework, examining transports, protocols, types, services, servers and the Apache Thrift interface definition language in detail. Examples from these chapters use C++, Java and Python as the demonstration languages. C++ examples provide makefiles and Java examples provide Build.xml files for building with make/ant respectively. Build scripts and code  have been tested with various Apache Thrift versions. In general you should use the latest version of Apache Thrift. The Ant builds depend on SLF4J. The python examples are directly executable. You can checkout older version of this repo for examples compatible with older versions of Apache Thrift.
+For a native build, install a C++17 compiler, GNU Make 4.3 or later, CMake,
+Bison, Flex, pkg-config, and the development packages for Boost, GLib, libevent,
+OpenSSL, and zlib. Install JDK 21, Maven 3.10, Ant 1.10, and Python 3 with `venv` support.
+Run these commands from the repository root.
 
-Part III - Apache Thrift Language Libraries
--------------------------------------------
+```sh
+bash tools/install-thrift.sh "$PWD/.thrift"
+export PATH="$PWD/.thrift/bin:$PATH"
+export CPPFLAGS="-I$PWD/.thrift/include"
+export LDFLAGS="-L$PWD/.thrift/lib"
+export LD_LIBRARY_PATH="$PWD/.thrift/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export THRIFT_SHARE="$PWD/.thrift/share/thrift"
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+make check
+```
 
-This part of the book provides jump starts for the most popular platforms and languages used with Apache Thrift. The Web, and backend systems are examined through the lens of C++, Java, C#, JavaScript, Python, PHP, Perl and Ruby. Web chapters are complete or in-progress for Haxe, Go and Rust (code is/will-be found here). Part III also includes the final chapter, "Apache Thrift in the Enterprise", which demonstrates Apache Thrift in use with messaging systems and takes a pragmatic look at the key advantages of Apache Thrift and some of the common best practices for developing with the framework.
+`make check` builds the native examples, runs the Maven tests, builds the Ant
+examples, generates bindings and checks all IDL files, and runs local
+client/server and serialization checks. It uses loopback ports 8080, 8585, and
+9090. Use `python3 tools/check.py --skip-build` to reuse existing outputs.
+For a Windows compiler, see [Apache’s release downloads](https://thrift.apache.org/download).
 
-Tools - Miscellaneous Thrift Stuff
-----------------------------------
+Individual C++ and Java builds still run from the example directory using
+`make` or `ant`. Maven modules also build individually with `mvn verify`.
+Generate Python bindings with `thrift --gen py <file>.thrift` before running a
+Python client or server that uses that IDL.
 
-This folder is for various Thrift related stuff. Presently only a GEdit language file for Apache Thrift IDL.
+For a first cross-language run, open two terminals in `part1/hello`. In one, run
+`thrift --gen py hello.thrift` followed by `python3 hello_server.py`. In the
+other, run `make && ./client`, `python3 hello_client.py`, or `ant run`.
 
-Development Environment
------------------------
+## Part III examples
 
-The Dockerfile in the root of this repo defines a development environment for the book which will make it easy to build and test all of the examples in the book. This file is configured to support C++, Java and Python as built but it is easy to add additional language support to the container or similarly configured system by following the instruction in the book. Apache Thrift is undergoing an important change on the way to v1.0. 
+### Node.js and browser JavaScript
 
- - Switch out of the build platform (compiler and all libs) from autotools to cmake
+Use Node.js 22 or later. Run `npm --prefix part3 ci` and
+`npm --prefix part3 run build` from the repository root. The build uses the
+browser runtime installed by `tools/install-thrift.sh` and defaults to
+`/usr/local/share/thrift`.
 
-As things migrate I will update this Dockerfile. You can "$ docker run -it randyabernethy/thrift-book" to run the prebuilt image on Docker Hub (https://hub.docker.com/r/randyabernethy/thrift-book/).
+Under `part3/nodejs`, run these server and client pairs in separate terminals.
+Each pair uses the same port as some of the other pairs.
 
-[![](https://images.microbadger.com/badges/image/randyabernethy/thrift-book.svg)](https://microbadger.com/images/randyabernethy/thrift-book "Thrift Book Layers")
+- `node helloServer.js` with `node helloClient.js` or `node helloQClient.js`.
+  The promise client uses built-in JavaScript promises. Pair the callback client
+  with `node helloServerBad.js` to demonstrate the error path.
+- `node muxServer.js` with `node muxClient.js`.
+- `node tradeServer.js` with `node tradeClient.js`. The client prints quotes
+  periodically until you stop it.
+- `node httpServer.js` with `node httpClient.js`. You can also generate the
+  Python binding with `thrift --gen py hello.thrift` and run
+  `python3 httpServer.py` as the server.
 
+See [the browser examples](part3/js/README.md) for XHR, WebSockets, TLS, CORS,
+and CSP.
+
+### C# and .NET
+
+The SDK-style project in `part3/cs` uses .NET 10 and the Thrift `netstd`
+generator. Run the following from the repository root. Start the server and
+client in separate terminals.
+
+```sh
+dotnet build part3/cs
+dotnet run --project part3/cs --no-build -- hello-server
+dotnet run --project part3/cs --no-build -- hello-client
+```
+
+Use `trade-server` and `trade-client 1` for a single poll of the compact protocol
+named-pipe service. `trade-client` defaults to 100 polls.
+
+### PHP, Perl, Ruby, and Haxe
+
+These clients can share the Python Hello server. From
+`part3/script/python/simple`, run `thrift --gen py hello.thrift`, then
+`python3 hello_server.py 9095`.
+
+- **PHP.** Follow the [PHP example instructions](part3/script/php/README.md).
+- **Perl.** Install `Bit::Vector` and `Class::Accessor`. In
+  `part3/script/perl`, run `thrift --gen perl ../hello.thrift`, set
+  `PERL5LIB="${THRIFT_SHARE:-/usr/local/share/thrift}/perl"`, and run
+  `perl HelloClient.pl`. To run `perl HelloServer.pl`, first stop the Python
+  server.
+- **Ruby.** Install the runtime with `gem install thrift -v 0.25.0`. In
+  `part3/script/ruby`, run `thrift --gen rb ../hello.thrift` and
+  `ruby hello_client.rb` or `ruby hello_client_acc.rb 1`. The accelerated client
+  defaults to 100,000 calls. To run `ruby hello_server.rb`, first stop the Python
+  server.
+- **Haxe.** Install Haxe, Neko, and the `uuid` library with
+  `haxelib install uuid 2.4.1`. In `part3/script/haxe`, run
+  `thrift --gen haxe ../hello.thrift`,
+  `haxe -cp "${THRIFT_SHARE:-/usr/local/share/thrift}/haxe" Hello.hxml`, and
+  `neko hello.n`.
+
+### Java web services and RabbitMQ
+
+Build all eight Maven modules from the repository root with `mvn clean verify`.
+In `part3/ws/rest/rest-server`, use `mvn exec:java` for the standalone Grizzly
+server. For servlet examples, deploy the WARs below in Tomcat 10.1 on port 8080.
+The WAR names set the paths used by the existing clients.
+
+- `part3/ws/rest/rest-servlet/target/rest-server.war`
+- `part3/ws/soap/soap-servlet/target/soap-server.war`
+- `part3/ws/thrift-servlet/target/thrift-servlet.war`
+
+For a single request, run `mvn exec:java -Dexec.args=1` from the REST client,
+SOAP client, or Thrift servlet module. The clients default to the book’s
+benchmark loops when called without an argument. The standalone REST server and
+REST servlet both use the `/rest-server` path on port 8080, so use one at a time.
+
+For messaging, start RabbitMQ on localhost port 5672. In `part3/mq`, run
+`thrift --gen py trade_report.thrift`. Start either `python3 -u QuoteMon.py` in
+that directory or `mvn exec:java` in its built `trade_reader` module. Run
+`python3 -u QuoteGen.py` from `part3/mq` in a second terminal. The consumer
+prints market quotes received from the broker.

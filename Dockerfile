@@ -1,68 +1,49 @@
-# Docker image for The Programmer's Guide to Apache Thrift
-#
-# To run the image from Docker Hub:
-#     $ docker run -it randyabernethy/thrift-book:latest
-#
-# To build and run the image from within the ThriftBook dir:
-#     $ docker build -t thrift-book .
-#     $ docker run -it thrift-book
-# 
-# N.B. some settings may require sudo with the docker cli
+# Development image for The Programmer's Guide to Apache Thrift.
+FROM docker.io/library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS thrift-build
 
-FROM ubuntu:16.04 
-LABEL Maintainer Randy Abernethy "ra@apache.org" 
+RUN apk upgrade --no-cache \
+    && apk add --no-cache \
+        bash bison boost-dev ca-certificates cmake curl flex g++ glib-dev \
+        libevent-dev linux-headers make openssl-dev pkgconf zlib-dev
+COPY tools/install-thrift.sh /tmp/install-thrift.sh
+RUN BUILD_JOBS=6 bash /tmp/install-thrift.sh /usr/local
 
-# Install C++, Java and Python dependencies
-RUN apt-get update && \
-    apt-get install -y \
-        automake \
-        bison \
-        flex \
-        g++ \
-        git \
-        libboost-all-dev \
-        libevent-dev \
-        libssl-dev \
-        libtool \
-        make \
-        pkg-config \
-        wget \
-        \
-        ant \
-        maven \
-        openjdk-8-jdk \
-        \
-        python-all \
-        python-all-dbg \
-        python-all-dev \
-        python-setuptools \
-        python-twisted \
-        python-zope.interface \
-        python-pip \
-        python3-pip && \
-    pip install --upgrade backports.ssl_match_hostname && \
-    apt-get clean && \
-    rm -rf /var/cache/apt/* && \
-    rm -rf /var/tmp/* && \
-    rm -rf /tmp/* && \
-    rm -rf /var/lib/apt/lists/*
+FROM docker.io/library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+LABEL org.opencontainers.image.title="ThriftBook development environment" \
+      org.opencontainers.image.source="https://github.com/RandyAbernethy/ThriftBook"
 
-# Install Apache Thrift
-RUN git clone --single-branch --branch 0.13.0 http://github.com/apache/thrift
+RUN apk upgrade --no-cache \
+    && apk add --no-cache \
+        bash ca-certificates curl g++ glib-dev libevent-dev linux-headers make \
+        openjdk21-jdk openssl-dev pkgconf python3 zlib-dev
 
-# Fix old use of http for maven
-RUN sed -i s/mvn.repo=http/mvn.repo=https/ /thrift/lib/java/gradle.properties
+RUN curl -fsSL --retry 3 \
+        https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.3/apache-maven-3.10.3-bin.tar.gz \
+        -o /tmp/maven.tar.gz \
+    && echo '7d3df2acfb4fd2a6e0e2bd19509e336484cc7c205e6c26bdba4cf5656a6513ee64d97e8de0350eb484b8e905c9b4b0058b9a14086293fed788599b593a3c16ff  /tmp/maven.tar.gz' | sha512sum -c - \
+    && tar -xf /tmp/maven.tar.gz -C /opt \
+    && rm /tmp/maven.tar.gz
 
-RUN cd thrift &&\
-    ./bootstrap.sh && \
-    ./configure && \
-    make install && \
-    ldconfig
+RUN curl -fsSL --retry 3 \
+        https://archive.apache.org/dist/ant/binaries/apache-ant-1.10.18-bin.tar.gz \
+        -o /tmp/ant.tar.gz \
+    && echo 'c510d744876d8da48dabc9495b023b6ec5284a0f18b40ee50d98ce099e791ca5c73e3cd4c80d3c90d3efc03f9620be43aad0a373ed47198284f7e3373e0db2c3  /tmp/ant.tar.gz' | sha512sum -c - \
+    && tar -xf /tmp/ant.tar.gz -C /opt \
+        apache-ant-1.10.18/bin/ant apache-ant-1.10.18/lib/ant.jar \
+        apache-ant-1.10.18/lib/ant-launcher.jar apache-ant-1.10.18/LICENSE \
+        apache-ant-1.10.18/NOTICE \
+    && rm /tmp/ant.tar.gz
+COPY --from=thrift-build /usr/local/ /usr/local/
 
-# Fix build.xml refs for 1.0.0 to work with 0.13.0
-RUN ln /thrift/lib/java/build/libs/libthrift-0.13.0.jar /usr/local/lib/libthrift-1.0.0.jar
+ENV PATH="/opt/thriftbook-python/bin:/opt/apache-maven-3.10.3/bin:/opt/apache-ant-1.10.18/bin:${PATH}"
+COPY requirements.txt /tmp/requirements.txt
+RUN apk add --no-cache --virtual .python-install py3-pip \
+    && /usr/bin/python3 -m venv --without-pip /opt/thriftbook-python \
+    && /usr/bin/python3 -m pip --python /opt/thriftbook-python/bin/python \
+        install --no-cache-dir -r /tmp/requirements.txt \
+    && apk del .python-install \
+    && rm /tmp/requirements.txt
 
-RUN git clone http://github.com/RandyAbernethy/ThriftBook
-ENV PYTHONPATH=/usr/lib/python2.7/site-packages
 WORKDIR /ThriftBook
+COPY . .
 CMD ["/bin/bash"]

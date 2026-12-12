@@ -19,14 +19,13 @@ var helloSvcOpt = {
 };                                  
 
 //ServerOptions: Define server features
-var server_opt = {
-    staticFilePath: ".",
+var serverOpt = {
+    files: __dirname,
     services: {
-      "/hello": hello_svc_opt
+      "/hello": helloSvcOpt
     },
     headers: {
-      "Content-Security-Policy": "default-src 'self'; 
-                                  connect-src http://localhost:9099",
+      "Content-Security-Policy": "default-src 'self'; connect-src http://localhost:9099",
       "X-Frame-Options": "SAMEORIGIN",
     }
 }

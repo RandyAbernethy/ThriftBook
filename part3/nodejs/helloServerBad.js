@@ -4,8 +4,7 @@ var helloSvc = require('./gen-nodejs/helloSvc.js');
 var helloHandler = {
   getMessage: function (name, result) {
     console.log("Received: " + name);
-    result("yikes!!", null);
-    //result(null, "Hello " + name);
+    result(new Error("yikes!!"), null);
   }
 };
 

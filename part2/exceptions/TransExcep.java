@@ -5,7 +5,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
-import org.apache.thrift.TException;
 import org.apache.thrift.transport.TSimpleFileTransport;
 import org.apache.thrift.transport.TTransport;
 import org.apache.thrift.transport.TTransportException;
@@ -44,13 +43,8 @@ public class TransExcep {
         } catch (TTransportException tte) {				
             System.out.println("TTransportException(" + tte.getType() + 
                                "): " + tte);
-        } catch (TException te) {						
-            System.out.println("TException: " + te);
-        } catch (Exception e) {						
+        } catch (Exception e) {
             System.out.println("Exception: " + e);
-        } catch (Throwable t) {						
-            System.out.println("Throwable: " + t);			
         }
     }
 }
-

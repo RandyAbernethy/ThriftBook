@@ -1,29 +1,35 @@
 using System;
-using Thrift.Transport;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging.Abstractions;
+using Thrift;
+using Thrift.Protocol;
 using Thrift.Server;
+using Thrift.Transport.Server;
 
-namespace helloServer
+internal static class HelloServer
 {
-    public class HelloHandler : helloSvc.Iface
+    private class Handler : helloSvc.IAsync
     {
-        public string getMessage(string name)
+        public Task<string> getMessage(string name, CancellationToken cancellationToken)
         {
             Console.WriteLine("Received from client: " + name);
-            return "Hello " + name;
+            return Task.FromResult("Hello " + name);
         }
     }
 
-    class Program
+    public static async Task RunAsync(CancellationToken cancellationToken)
     {
-        static void Main(string[] args)
-        {
-            int port = 8585;
-            HelloHandler handler = new HelloHandler();
-            helloSvc.Processor proc = new helloSvc.Processor(handler);
-            TServerTransport trans = new TServerSocket(port, 0, true);
-            TServer server = new TSimpleServer(proc, trans);
-            Console.WriteLine("Server running on port " + port);
-            server.Serve();
-        }
+        const int port = 8585;
+        var transport = new TServerSocketTransport(
+            new TcpListener(IPAddress.Loopback, port), new TConfiguration());
+        var processor = new helloSvc.AsyncProcessor(new Handler());
+        var protocolFactory = new TBinaryProtocol.Factory();
+        var server = new TSimpleAsyncServer(
+            processor, transport, protocolFactory, protocolFactory, NullLoggerFactory.Instance);
+        Console.WriteLine("Server running on port " + port);
+        await server.ServeAsync(cancellationToken);
     }
 }

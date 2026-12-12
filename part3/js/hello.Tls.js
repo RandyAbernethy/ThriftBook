@@ -1,3 +1,7 @@
+var path = require("node:path");
+var tlsDir = process.env.THRIFTBOOK_TLS_DIR;
+if (!tlsDir) throw new Error("Set THRIFTBOOK_TLS_DIR to the directory containing key.pem and cert.pem");
+
 var fs = require("fs");					
 var thrift = require('thrift');
 var helloSvc = require('./gen-nodejs/helloSvc');
@@ -18,10 +22,10 @@ var helloSvcOpt = {
 };
 
 var serverOpt = {
-    files: ".",
+    files: __dirname,
     tls: {						
-      key: fs.readFileSync("key.pem"),		
-      cert: fs.readFileSync("cert.pem")		
+      key: fs.readFileSync(path.join(tlsDir, "key.pem")),
+      cert: fs.readFileSync(path.join(tlsDir, "cert.pem"))
     },						
     services: {
         "/hello": helloSvcOpt

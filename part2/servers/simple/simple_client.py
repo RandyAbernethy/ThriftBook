@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import sys
 sys.path.append("gen-py")
@@ -16,7 +16,7 @@ client = Message.Client(proto)
 trans.open()
 while True:
     print("[Client] received: %s" % client.motd())
-    line = raw_input("Enter 'q' to exit, anything else to continue: ")
+    line = input("Enter 'q' to exit, anything else to continue: ")
     if line == 'q':
         break
         

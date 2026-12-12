@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import sys
 import pika
 
@@ -21,8 +21,8 @@ connection = pika.BlockingConnection(
         pika.ConnectionParameters(host='localhost'))
 channel = connection.channel()
 channel.queue_declare(queue='trade_reports')
-print 'Waiting for trade reports...'
-channel.basic_consume(callback,
-                      queue='trade_reports',
-                      no_ack=True)
+print('Waiting for trade reports...')
+channel.basic_consume(queue='trade_reports',
+                      on_message_callback=callback,
+                      auto_ack=True)
 channel.start_consuming()

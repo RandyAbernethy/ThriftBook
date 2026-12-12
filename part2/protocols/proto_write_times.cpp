@@ -5,6 +5,7 @@
 #include <thrift/protocol/TCompactProtocol.h>
 #include <thrift/protocol/TBinaryProtocol.h>
 #include <thrift/protocol/TJSONProtocol.h>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <chrono>
@@ -65,7 +66,11 @@ int main(int argc, char *argv[]) {
                   << std::endl;
     }
     else if (argv[1][0] == 'f' || argv[1][0] == 'F') {
-        const std::string path_name("/tmp/thrift_data");
+        const std::string path_name("data.benchmark");
+        if (!std::ofstream(path_name, std::ios::binary)) {
+            std::cerr << "Could not create " << path_name << std::endl;
+            return 1;
+        }
         trans.reset(new TSimpleFileTransport(path_name, false, true));
         std::cout << "Writing to: " << path_name << std::endl;
     }

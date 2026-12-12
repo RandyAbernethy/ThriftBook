@@ -2,18 +2,18 @@ TARGET = server client
 SVRSRC = server_frame.cpp
 CLISRC = client_frame.cpp
 
-CC = g++
 LIBS = -lthrift
-CFLAGS = -Wall -std=c++11
-THRIFT = thrift -gen cpp
+CXXFLAGS ?= -Wall -std=c++17
 
 all: server client
 
 server: $(SVRSRC)
-	$(CC) -o $@ $(SVRSRC) $(CFLAGS) $(LIBS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(SVRSRC) $(LIBS) $(LDLIBS)
 
 client: $(CLISRC)
-	$(CC) -o $@ $(CLISRC) $(CFLAGS) $(LIBS)
-	
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(CLISRC) $(LIBS) $(LDLIBS)
+
 clean:
 	$(RM) $(TARGET)
+
+.PHONY: all clean

@@ -3,25 +3,25 @@ IDL = trade_report.thrift
 SVRSRC = nb_server.cpp gen-cpp/TradeHistory.cpp gen-cpp/trade_report_types.cpp
 CLISRC = nb_client.cpp gen-cpp/TradeHistory.cpp gen-cpp/trade_report_types.cpp
 
-CC = g++
-LIBS = -lthrift -lthriftnb -levent -lpthread
-CFLAGS = -Wall -std=c++11
-THRIFT = thrift -gen cpp
+LIBS = -lthrift -lthriftnb -levent -pthread
+CXXFLAGS ?= -Wall -std=c++17
+THRIFT ?= thrift
 
 all: server client
 
-gen-cpp/TradeHistory.cpp: $(IDL)
-	$(THRIFT) $(IDL)
+GENERATED_HEADERS = gen-cpp/TradeHistory.h gen-cpp/trade_report_types.h
 
-gen-cpp/trade_report_types.cpp: $(IDL)
-	$(THRIFT) $(IDL)
+gen-cpp/TradeHistory.cpp gen-cpp/trade_report_types.cpp $(GENERATED_HEADERS) &: $(IDL)
+	$(THRIFT) --gen cpp $<
 
-server: $(SVRSRC)
-	$(CC) -o $@ $(SVRSRC) $(CFLAGS) $(LIBS)
+server: $(SVRSRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(SVRSRC) $(LIBS) $(LDLIBS)
 
-client: $(CLISRC)
-	$(CC) -o $@ $(CLISRC) $(CFLAGS) $(LIBS)
-	
+client: $(CLISRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(CLISRC) $(LIBS) $(LDLIBS)
+
 clean:
 	$(RM) -r gen-cpp
 	$(RM) $(TARGET)
+
+.PHONY: all clean

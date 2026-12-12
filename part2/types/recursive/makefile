@@ -3,25 +3,25 @@ IDL = tree.thrift
 SVRSRC = server.cpp gen-cpp/simple.cpp gen-cpp/tree_types.cpp
 CLISRC = client.cpp gen-cpp/simple.cpp gen-cpp/tree_types.cpp
 
-CC = g++
 LIBS = -lthrift
-CFLAGS = -Wall -std=c++11
-THRIFT = thrift -gen cpp
+CXXFLAGS ?= -Wall -std=c++17
+THRIFT ?= thrift
 
 all: server client
 
-gen-cpp/simple.cpp: $(IDL)
-	$(THRIFT) $(IDL)
+GENERATED_HEADERS = gen-cpp/simple.h gen-cpp/tree_types.h
 
-gen-cpp/tree_types.cpp: $(IDL)
-	$(THRIFT) $(IDL)
+gen-cpp/simple.cpp gen-cpp/tree_types.cpp $(GENERATED_HEADERS) &: $(IDL)
+	$(THRIFT) --gen cpp $<
 
-server: $(SVRSRC)
-	$(CC) -o $@ $(SVRSRC) $(CFLAGS) $(LIBS)
+server: $(SVRSRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(SVRSRC) $(LIBS) $(LDLIBS)
 
-client: $(CLISRC)
-	$(CC) -o $@ $(CLISRC) $(CFLAGS) $(LIBS)
-	
+client: $(CLISRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(CLISRC) $(LIBS) $(LDLIBS)
+
 clean:
 	$(RM) -r gen-cpp
 	$(RM) $(TARGET)
+
+.PHONY: all clean

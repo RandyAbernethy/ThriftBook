@@ -1,5 +1,6 @@
 
-import org.apache.thrift.transport.TFramedTransport;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.apache.thrift.transport.layered.TFramedTransport;
 import org.apache.thrift.transport.TSimpleFileTransport;
 import org.apache.thrift.transport.TTransport;
 import org.apache.thrift.transport.TTransportException;
@@ -7,23 +8,17 @@ import org.apache.thrift.transport.TTransportFactory;
 
 public class TWritelogTransportFactory extends TTransportFactory {
 
-  private int clientID = 0;
+  private final AtomicInteger clientID;
 
   public TWritelogTransportFactory(int clientStartID) {
-    clientID = clientStartID;
+    clientID = new AtomicInteger(clientStartID);
   }
 
   @Override
-  public TTransport getTransport(TTransport trans) {
-    TSimpleFileTransport log;
-    try {
-      log = new TSimpleFileTransport("svr_log_" + ++clientID, false, true);
-      log.open();
-    } catch (TTransportException ex) {
-      log = null;
-    }
+  public TTransport getTransport(TTransport trans) throws TTransportException {
     TFramedTransport frame = new TFramedTransport(trans);
+    TSimpleFileTransport log = new TSimpleFileTransport(
+        "svr_log_" + clientID.incrementAndGet(), false, true);
     return new TTeeTransport(frame, log);
   }
 }
-

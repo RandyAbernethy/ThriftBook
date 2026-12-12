@@ -23,7 +23,7 @@ var helloErrorOpt = {
 };
 
 var serverOpt = {
-    files: ".",
+    files: __dirname,
     services: { "/hello": helloErrorOpt }
 }
 

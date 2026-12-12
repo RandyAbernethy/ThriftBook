@@ -1,20 +1,26 @@
-TARGET = client
+TARGET = client client_bad
 IDL = hello_name.thrift
 CLISRC = hello_client.cpp gen-cpp/HelloSvc.cpp
 
-CC = g++
 LIBS = -lthrift
-CFLAGS = -Wall -std=c++11
-THRIFT = thrift -gen cpp
+CXXFLAGS ?= -Wall -std=c++17
+THRIFT ?= thrift
 
-all: client
+all: $(TARGET)
 
-gen-cpp/HelloSvc.cpp: $(IDL)
-	$(THRIFT) $(IDL)
+GENERATED_HEADERS = gen-cpp/HelloSvc.h gen-cpp/hello_name_types.h
 
-client: $(CLISRC)
-	$(CC) -o $@ $(CLISRC) $(CFLAGS) $(LIBS)
-	
+gen-cpp/HelloSvc.cpp $(GENERATED_HEADERS) &: $(IDL)
+	$(THRIFT) --gen cpp $<
+
+client: $(CLISRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(CLISRC) $(LIBS) $(LDLIBS)
+
+client_bad: hello_client_bad.cpp gen-cpp/HelloSvc.cpp $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(filter %.cpp,$^) $(LIBS) $(LDLIBS)
+
 clean:
 	$(RM) -r gen-cpp
 	$(RM) $(TARGET)
+
+.PHONY: all clean

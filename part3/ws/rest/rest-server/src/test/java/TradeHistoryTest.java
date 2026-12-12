@@ -1,7 +1,7 @@
-import javax.ws.rs.client.Client;
-import javax.ws.rs.client.ClientBuilder;
-import javax.ws.rs.client.WebTarget;
-import javax.ws.rs.core.MediaType;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.client.WebTarget;
+import jakarta.ws.rs.core.MediaType;
 import java.net.URI;
 import org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpServerFactory;
 import org.glassfish.jersey.server.ResourceConfig;
@@ -19,7 +19,8 @@ public class TradeHistoryTest {
     public void setUp() throws Exception {
         server = GrizzlyHttpServerFactory.createHttpServer(
                     URI.create(RestServer.BASE_URI), 
-                    new ResourceConfig().registerClasses(RestServer.class));
+                    new ResourceConfig().registerClasses(RestServer.class)
+                        .property("jersey.config.server.wadl.disableWadl", true));
         Client c = ClientBuilder.newClient();
         target = c.target(RestServer.BASE_URI);
     }

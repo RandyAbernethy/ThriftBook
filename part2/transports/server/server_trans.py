@@ -9,11 +9,11 @@ print("[Server] listening on port 9090")
 while (True):
     trans = acceptor.accept();
     data = trans.read(1024*8)
-    print("[Server] handling request: " + data)
-    trans.write("Hello Thrift!");
+    print("[Server] handling request: " + data.decode("utf-8"))
+    trans.write(b"Hello Thrift!")
     trans.flush()
     trans.close() 
-    if data[:4] == "STOP":
+    if data.startswith(b"STOP"):
         break
 
 print("[Server] exiting")

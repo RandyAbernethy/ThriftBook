@@ -1,0 +1,52 @@
+<project name="thriftbook-java">
+    <dirname property="thriftbook.tools" file="${ant.file.thriftbook-java}"/>
+    <property name="thriftbook.pom" location="${thriftbook.tools}/../pom.xml"/>
+    <property name="thriftbook.lib.dir" location="${thriftbook.tools}/../target/ant-lib"/>
+    <property name="thrift.executable" value="thrift"/>
+    <property name="maven.executable" value="mvn"/>
+    <property name="classes.dir" location="target/classes"/>
+
+    <path id="example.deps">
+        <fileset dir="${thriftbook.lib.dir}" includes="*.jar"/>
+    </path>
+    <path id="example.classpath">
+        <path refid="example.deps"/>
+        <pathelement location="${classes.dir}"/>
+    </path>
+
+    <target name="check-java-deps">
+        <uptodate property="java-deps.ready"
+                  srcfile="${thriftbook.pom}"
+                  targetfile="${thriftbook.lib.dir}/.ready"/>
+    </target>
+
+    <target name="java-deps" depends="check-java-deps" unless="java-deps.ready">
+        <exec executable="${maven.executable}" failonerror="true">
+            <arg line="-q -N -Pant"/>
+            <arg value="-f"/>
+            <arg file="${thriftbook.pom}"/>
+            <arg value="dependency:copy-dependencies"/>
+            <arg value="-DoutputDirectory=${thriftbook.lib.dir}"/>
+        </exec>
+        <touch file="${thriftbook.lib.dir}/.ready"/>
+    </target>
+
+    <macrodef name="generate-java">
+        <attribute name="idl"/>
+        <sequential>
+            <exec executable="${thrift.executable}" failonerror="true">
+                <arg line="--gen java:generated_annotations=suppress"/>
+                <arg value="@{idl}"/>
+            </exec>
+        </sequential>
+    </macrodef>
+
+    <macrodef name="compile-java">
+        <sequential>
+            <mkdir dir="${classes.dir}"/>
+            <javac release="21" includeantruntime="false" classpathref="example.deps"
+                   srcdir="." destdir="${classes.dir}"
+                   includes="*.java,gen-java/**/*.java"/>
+        </sequential>
+    </macrodef>
+</project>

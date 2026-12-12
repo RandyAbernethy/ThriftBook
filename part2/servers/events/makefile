@@ -4,25 +4,28 @@ SVRSRC = event_server.cpp gen-cpp/Message.cpp
 CLISRC = event_client.cpp gen-cpp/Message.cpp
 CLI2SRC = event_client2.cpp gen-cpp/Message.cpp
 
-CC = g++
-LIBS = -lthrift -lpthread
-CFLAGS = -Wall -std=c++11
-THRIFT = thrift -gen cpp
+LIBS = -lthrift -pthread
+CXXFLAGS ?= -Wall -std=c++17
+THRIFT ?= thrift
 
 all: client client2 server
 
-gen-cpp/Message.cpp: $(IDL)
-	$(THRIFT) $(IDL)
+GENERATED_HEADERS = gen-cpp/Message.h gen-cpp/simple_types.h
 
-server: $(SVRSRC)
-	$(CC) -o $@ $(SVRSRC) $(CFLAGS) $(LIBS)
+gen-cpp/Message.cpp $(GENERATED_HEADERS) &: $(IDL)
+	$(THRIFT) --gen cpp $<
 
-client: $(CLISRC)
-	$(CC) -o $@ $(CLISRC) $(CFLAGS) $(LIBS)
-	
-client2: $(CLI2SRC)
-	$(CC) -o $@ $(CLISRC) $(CFLAGS) $(LIBS)
+server: $(SVRSRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(SVRSRC) $(LIBS) $(LDLIBS)
+
+client: $(CLISRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(CLISRC) $(LIBS) $(LDLIBS)
+
+client2: $(CLI2SRC) $(GENERATED_HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(CLI2SRC) $(LIBS) $(LDLIBS)
 
 clean:
 	$(RM) -r gen-cpp
 	$(RM) $(TARGET)
+
+.PHONY: all clean

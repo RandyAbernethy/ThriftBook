@@ -1,7 +1,7 @@
-import javax.ws.rs.client.Client;
-import javax.ws.rs.client.ClientBuilder;
-import javax.ws.rs.client.WebTarget;
-import javax.ws.rs.core.MediaType;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.client.WebTarget;
+import jakarta.ws.rs.core.MediaType;
 import java.io.IOException;
 
 public class RestClient {
@@ -21,16 +21,19 @@ public class RestClient {
     } 
 
     public static void main(String[] args) throws IOException {
-        Client c = ClientBuilder.newClient();
-        WebTarget target = c.target("http://localhost:8080/rest-server/");
-
-        for (int i = 0; i < 1000000; i++) {
-            final TradeReport tr = 
-                target.path("tradehistory/get_last_sale")
-                      .queryParam("symbol", "AAPL")
-                      .request(MediaType.APPLICATION_JSON_TYPE)
-                      .get(TradeReport.class);
+        int count = args.length == 0 ? 1_000_000 : Integer.parseInt(args[0]);
+        try (Client client = ClientBuilder.newClient()) {
+            WebTarget target = client.target("http://localhost:8080/rest-server/");
+            TradeReport trade = null;
+            for (int i = 0; i < count; i++) {
+                trade = target.path("tradehistory/get_last_sale")
+                              .queryParam("symbol", "AAPL")
+                              .request(MediaType.APPLICATION_JSON_TYPE)
+                              .get(TradeReport.class);
+            }
+            if (trade != null) {
+                System.out.println(trade.symbol + " " + trade.size + " @ " + trade.price);
+            }
         }
     }
 }
-

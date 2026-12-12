@@ -10,7 +10,7 @@ public class ThriftServer extends TServlet {
     }
 
     public ThriftServer() {
-        super(new TradeHistory.Processor(new TradeHistoryHandler()),
+        super(new TradeHistory.Processor<>(new TradeHistoryHandler()),
               new TJSONProtocol.Factory());
     }
 }

@@ -1,6 +1,6 @@
 <?php
-  if($_POST['hello_form'] == "Submit") {
-    $uname = $_POST['user_name'];
+  if (($_POST['hello_form'] ?? '') === 'Submit') {
+    $uname = (string) ($_POST['user_name'] ?? '');
   } else {
     $uname = "Anonymous";
   }
@@ -19,7 +19,7 @@
       <input type="submit" name="hello_form" value="Submit">
     </form>
     <br>
-    <div><?php echo "Hello $uname"; ?></div>
+    <div><?php echo 'Hello '.htmlspecialchars($uname, ENT_QUOTES, 'UTF-8'); ?></div>
   </body>
 </html>
 

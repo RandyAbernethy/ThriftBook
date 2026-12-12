@@ -1,16 +1,14 @@
-PHP Examples
-============
+# PHP examples
 
-Source for the examples in: The Programmer's Guide to Apache Thrift
+These chapter 14 examples use PHP 8.1 or later and Composer. From this directory,
+generate the service and install its dependencies.
 
-http://www.manning.com/abernethy/
+```sh
+thrift --gen php ../hello.thrift
+composer install
+php -S 127.0.0.1:8090
+```
 
-The examples here are from the chapter 14 PHP section. 
-
-Note: The v0.9.2 thrift compiler contains a bug which emits a php
-namespace with no name (e.g. "namespace ;") when compiling
-a thrift IDL file without a namespace declaration. This will be
-fixed in the next release. In the meantime you can avoid this
-error by declaring a namespace in your IDL (e.g. "namespace myPhpService")
-and prefixing your generated code objects with the namespace name
-(e.g. "myPgpService\\...").
+Start the Python chapter 14 Hello server on port 9095, then open
+[hello_client.php](http://127.0.0.1:8090/hello_client.php) and submit a name.
+[hello_test.php](http://127.0.0.1:8090/hello_test.php) exercises the form on its own.

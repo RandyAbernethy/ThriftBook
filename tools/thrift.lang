@@ -103,6 +103,7 @@
       <keyword>double</keyword>
       <keyword>enum</keyword>
       <keyword>exception</keyword>
+      <keyword>i8</keyword>
       <keyword>i16</keyword>
       <keyword>i32</keyword>
       <keyword>i64</keyword>
@@ -113,6 +114,7 @@
       <keyword>string</keyword>
       <keyword>struct</keyword>
       <keyword>union</keyword>
+      <keyword>uuid</keyword>
       <keyword>void</keyword>
     </context>
     <context id="reserved" style-ref="def:error">

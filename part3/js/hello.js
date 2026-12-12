@@ -22,7 +22,7 @@ var helloSvcOpt = {
 
 //ServerOptions: Define server features
 var serverOpt = {                          	
-    files: ".",                        
+    files: __dirname,
     services: {                         
         "/hello": helloSvcOpt                 
     }                               

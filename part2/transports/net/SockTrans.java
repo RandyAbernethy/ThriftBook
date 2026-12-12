@@ -1,5 +1,6 @@
 // Apache Thrift Network Transport in Java
 
+import java.nio.charset.StandardCharsets;
 import org.apache.thrift.transport.TSocket;
 import org.apache.thrift.transport.TSimpleFileTransport;
 import org.apache.thrift.transport.TTransport;
@@ -9,10 +10,11 @@ public class SockTrans {
 
     public static void main(String[] args) throws TTransportException {
         //Display web page
-        TTransport trans = new TSocket("thrift.apache.org", 80);
-        final String msg = "GET / \n";
+        int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
+        TTransport trans = new TSocket("127.0.0.1", port);
+        final String msg = "GET / HTTP/1.0\r\n\r\n";
         trans.open();
-        trans.write(msg.getBytes());
+        trans.write(msg.getBytes(StandardCharsets.US_ASCII));
         trans.flush();							
         read_trans(trans);
         trans.close();
@@ -33,7 +35,7 @@ public class SockTrans {
                 if (bytes_read <= 0 || buf_size < bytes_read) {
                    break;
                 }
-                System.out.print(new String(buf, 0, bytes_read, "UTF-8"));
+                System.out.print(new String(buf, 0, bytes_read, StandardCharsets.UTF_8));
             } catch (Throwable t) {
                 break;
             }

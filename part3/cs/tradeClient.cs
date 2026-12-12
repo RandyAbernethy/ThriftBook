@@ -1,38 +1,28 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
+using PNWF;
+using Thrift;
 using Thrift.Protocol;
-using Thrift.Transport;
+using Thrift.Transport.Client;
 
-namespace tradeClient
+internal static class TradeClient
 {
-  class Program
-  {
-    static void Main(string[] args)
+    public static async Task RunAsync(int calls, CancellationToken cancellationToken)
     {
-      TTransport trans = new TNamedPipeClientTransport("TradeStream");
-      trans.Open();
-      TProtocol proto = new TCompactProtocol(trans);
-      PNWF.TradeStream.Client client = new PNWF.TradeStream.Client(proto);
-      try
-      {
-        for (int i = 0; i < 100; i++)
+        using var transport = new TNamedPipeTransport("TradeStream", new TConfiguration());
+        await transport.OpenAsync(cancellationToken);
+        using var protocol = new TCompactProtocol(transport);
+        var client = new TradeStream.Client(protocol);
+
+        for (int i = 0; i < calls; i++)
         {
-          List<PNWF.Trade> trades = client.GetNextTrade("");
-          foreach (PNWF.Trade trade in trades)
-          {
-            Console.Out.WriteLine(trade.Date_time.Hour.ToString("D2") + ":" +
-                trade.Date_time.Minute.ToString("D2") + ":" + trade.Date_time.Second.ToString("D2") + " " +
-                trade.Fish + "-" + trade.Market.ToString() + " " + trade.Price);
-          }
+            foreach (var trade in await client.GetNextTrade("", cancellationToken))
+            {
+                var time = trade.Date_time;
+                Console.WriteLine(
+                    $"{time.Hour:D2}:{time.Minute:D2}:{time.Second:D2} {trade.Fish}-{trade.Market} {trade.Price}");
+            }
         }
-      }
-      catch (TTransportException ex)
-      {
-        Console.WriteLine("Exception: " + ex.Message);
-      }
     }
-  }
 }

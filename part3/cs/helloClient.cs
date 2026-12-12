@@ -1,20 +1,22 @@
 using System;
+using System.Net;
+using System.Threading;
+using System.Threading.Tasks;
+using Thrift;
 using Thrift.Protocol;
+using Thrift.Transport.Client;
 using Thrift.Transport;
 
-namespace helloClient
+internal static class HelloClient
 {
-    class Program
+    public static async Task RunAsync(CancellationToken cancellationToken)
     {
-        static void Main(string[] args)
-        {
-            TTransport trans = new TSocket("localhost", 8585);
-            trans = new TBufferedTransport(trans as TStreamTransport);
-            trans.Open();
-            TBinaryProtocol proto = new TBinaryProtocol(trans);
-            helloSvc.Client client = new helloSvc.Client(proto);
-            string result = client.getMessage("Ginger");
-            Console.WriteLine("Received from server: " + result);
-        }
+        using var transport = new TBufferedTransport(
+            new TSocketTransport(IPAddress.Loopback, 8585, new TConfiguration()));
+        await transport.OpenAsync(cancellationToken);
+        using var protocol = new TBinaryProtocol(transport);
+        var client = new helloSvc.Client(protocol);
+        string message = await client.getMessage("Ginger", cancellationToken);
+        Console.WriteLine("Received from server: " + message);
     }
 }

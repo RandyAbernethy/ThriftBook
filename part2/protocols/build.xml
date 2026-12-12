@@ -1,8 +1,7 @@
 <project default="all">
+    <import file="../../tools/java-example.xml"/>
     <target name="clean">
-        <delete>
-            <fileset dir="." includes="*.class"/>
-        </delete>
+        <delete dir="${classes.dir}"/>
         <delete>
             <fileset dir="." includes="data"/>
         </delete>
@@ -10,20 +9,20 @@
             <fileset dir="." includes="data.comp"/>
         </delete>
     </target>
-   
-    <target name="compile">
-        <javac includeantruntime="false" classpath="/usr/local/lib/libthrift-1.0.0.jar:gen-java" srcdir="." destdir="."/>
+
+    <target name="compile" depends="java-deps">
+        <compile-java/>
     </target>
-   
-    <target name="runBinFileRead">
-        <java classname="BinFileRead" classpath="/usr/local/lib/libthrift-1.0.0.jar:/usr/share/java/slf4j-api.jar:/usr/share/java/slf4j-nop.jar:gen-java:."/>
+
+    <target name="runBinFileRead" depends="compile">
+        <java classname="BinFileRead" classpathref="example.classpath" fork="true" failonerror="true"/>
     </target>
-    <target name="runBinMem">
-        <java classname="BinMem" classpath="/usr/local/lib/libthrift-1.0.0.jar:/usr/share/java/slf4j-api.jar:/usr/share/java/slf4j-nop.jar:gen-java:."/>
+    <target name="runBinMem" depends="compile">
+        <java classname="BinMem" classpathref="example.classpath" fork="true" failonerror="true"/>
     </target>
-    <target name="runCompFileWrite">
-        <java classname="CompFileWrite" classpath="/usr/local/lib/libthrift-1.0.0.jar:/usr/share/java/slf4j-api.jar:/usr/share/java/slf4j-nop.jar:gen-java:."/>
+    <target name="runCompFileWrite" depends="compile">
+        <java classname="CompFileWrite" classpathref="example.classpath" fork="true" failonerror="true"/>
     </target>
-   
-    <target name="all" depends="clean,compile"/>
+
+    <target name="all" depends="compile"/>
 </project>

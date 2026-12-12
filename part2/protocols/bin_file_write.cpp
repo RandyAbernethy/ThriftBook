@@ -4,6 +4,7 @@
 #include <thrift/protocol/TProtocol.h>
 #include <thrift/protocol/TBinaryProtocol.h>
 #include <memory>
+#include <fstream>
 #include <iostream>
 #include <string>
 
@@ -20,6 +21,10 @@ struct Trade {
 int main()
 {
     auto path_name = "data";
+    if (!std::ofstream(path_name, std::ios::binary)) {
+        std::cerr << "Could not create " << path_name << std::endl;
+        return 1;
+    }
     auto trans = make_shared<TSimpleFileTransport>(path_name, false, true);
     auto proto = make_shared<TBinaryProtocol>(trans);
 

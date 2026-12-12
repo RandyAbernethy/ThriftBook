@@ -20,12 +20,14 @@ void read_trans(TTransport * trans) {
     } 
 }
 
-int main()
+int main(int argc, char** argv)
 {
     //Display web page
-    std::unique_ptr<TTransport> trans(new TSocket("thrift.apache.org",80));			
+    const int port = argc > 1 ? std::stoi(argv[1]) : 8080;
+    std::unique_ptr<TTransport> trans(new TSocket("127.0.0.1", port));
     trans->open();     							                     
-    trans->write(reinterpret_cast<const uint8_t *>("GET / \n"),7);	
+    constexpr char request[] = "GET / HTTP/1.0\r\n\r\n";
+    trans->write(reinterpret_cast<const uint8_t*>(request), sizeof(request) - 1);
     trans->flush();                           				
     read_trans(trans.get());
     trans->close();       						
