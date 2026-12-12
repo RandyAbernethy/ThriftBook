@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: part3/go/simple/go.mod
-          cache-dependency-path: part3/go/simple/go.sum
+          cache-dependency-path: part3/go/**/go.sum
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: '10.0.x'

@@ -51,6 +51,8 @@ core.*
 /part2/types/zip/disk_ser_z
 /part3/cpp/async/client
 /part3/cpp/async/server
+/part3/cpp/http/client
+/part3/cpp/http/server
 /part3/cpp/nbsvr/client
 /part3/cpp/nbsvr/server
 /part3/cpp/nvi/client

@@ -1,27 +1,12 @@
-TARGET = httpserver httpclient
-IDL = hello.thrift
-SVRSRC = http_server.cpp gen-cpp/helloSvc.cpp
-CLISRC = http_client.cpp gen-cpp/helloSvc.cpp
+# Keep the original book commands working from this directory.
+all:
+	$(MAKE) -C ../http all
+	cp ../http/server httpserver
+	cp ../http/client httpclient
 
-LIBS = -lthrift
-CXXFLAGS ?= -Wall -std=c++17
-THRIFT ?= thrift
-
-all: httpserver httpclient
-
-GENERATED_HEADERS = gen-cpp/helloSvc.h gen-cpp/hello_types.h
-
-gen-cpp/helloSvc.cpp $(GENERATED_HEADERS) &: $(IDL)
-	$(THRIFT) --gen cpp $<
-
-httpserver: $(SVRSRC) $(GENERATED_HEADERS)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(SVRSRC) $(LIBS) $(LDLIBS)
-
-httpclient: $(CLISRC) $(GENERATED_HEADERS)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $(CLISRC) $(LIBS) $(LDLIBS)
+httpserver httpclient: all
 
 clean:
-	$(RM) -r gen-cpp
-	$(RM) $(TARGET)
+	$(RM) httpserver httpclient
 
-.PHONY: all clean
+.PHONY: all clean httpserver httpclient

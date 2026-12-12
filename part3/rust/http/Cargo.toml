@@ -1,0 +1,11 @@
+[package]
+name = "thriftbook-hello-http"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[dependencies]
+thrift = "=0.25.0"
+tiny_http = "0.12"
+ureq = { version = "3.6", default-features = false }

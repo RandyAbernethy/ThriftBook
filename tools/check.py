@@ -104,6 +104,29 @@ def check_go_rust(skip_build):
                 check(".", "Hello world", client / "client")
 
 
+def build_cpp_http(directory):
+    build(directory, "make", "all")
+
+
+HTTP = {
+    "cpp-http": ("part3/cpp/http", build_cpp_http, "."),
+    "go-http": ("part3/go/http", build_go, "target"),
+    "rust-http": ("part3/rust/http", build_rust, "target/debug"),
+}
+
+
+def check_http(examples, skip_build, build_only=False):
+    if not skip_build:
+        for directory, prepare, _ in examples:
+            prepare(directory)
+    if build_only:
+        return
+    for directory, _, binaries in examples:
+        with server(directory, ROOT / directory / binaries / "server"):
+            for client_dir, _, client_bins in examples:
+                check(client_dir, "Hello world!", ROOT / client_dir / client_bins / "client")
+
+
 def check_hello(directory):
     with server(directory, PYTHON, "hello_server.py"):
         check(directory, "Hello", "./client")
@@ -349,6 +372,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--go-rust", action="store_true", help="build and test the Go and Rust Hello examples")
+    modes.add_argument("--http", action="store_true", help="check HTTP interoperability across C++, Go, and Rust")
     modes.add_argument("--extended", action="store_true", help="check lessons with additional dependencies")
     parser.add_argument("--skip-build", action="store_true", help="reuse the existing build outputs")
     parser.add_argument("--jobs", type=int, default=4, help="parallel jobs per native build")
@@ -359,10 +383,10 @@ def main():
 
     optional = {**GO_RUST, **EXTENDED}
     if args.list:
-        for name, (directory, *_) in {**CORE, **optional}.items():
+        for name, (directory, *_) in {**CORE, **optional, **HTTP}.items():
             print(f"{name:24} {directory}")
         return
-    if args.example is not None and args.example not in (CORE.keys() | optional.keys()):
+    if args.example is not None and args.example not in (CORE.keys() | optional.keys() | HTTP.keys()):
         parser.error("unknown example. Run make examples to list available names")
     if args.build_only and (args.example is None or args.skip_build):
         parser.error("--build-only requires --example and a build")
@@ -374,6 +398,10 @@ def main():
         check_go_rust(args.skip_build)
         print("Go and Rust Hello examples passed.")
         return
+    if args.http:
+        check_http(HTTP.values(), args.skip_build)
+        print("C++, Go, and Rust HTTP examples passed.")
+        return
     if args.extended:
         for name, (directory, prepare, verify) in EXTENDED.items():
             print(f"Checking {name}", flush=True)
@@ -382,7 +410,9 @@ def main():
             verify(directory)
         print("Extended examples passed.")
         return
-    if args.example:
+    if args.example in HTTP:
+        check_http([HTTP[args.example]], args.skip_build, args.build_only)
+    elif args.example:
         if args.example in optional:
             directory, prepare, verify = optional[args.example]
             if not args.skip_build:
@@ -395,6 +425,7 @@ def main():
                     build_directory(dependency, args.jobs)
         if not args.build_only or verify == check_idl:
             verify(directory)
+    if args.example:
         print(f"{args.example} {'built' if args.build_only else 'passed'}.")
         return
     if not args.skip_build:

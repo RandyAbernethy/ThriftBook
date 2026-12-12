@@ -1,4 +1,4 @@
-.PHONY: check check-all examples build-example check-example check-go-rust check-extended check-image
+.PHONY: check check-all examples build-example check-example check-go-rust check-http check-extended check-image
 export EXAMPLE
 
 check:
@@ -7,6 +7,7 @@ check:
 check-all:
 	$(MAKE) check
 	$(MAKE) check-go-rust
+	$(MAKE) check-http
 	$(MAKE) check-extended
 
 examples:
@@ -20,6 +21,9 @@ check-example:
 
 check-go-rust:
 	python3 tools/check.py --go-rust
+
+check-http:
+	python3 tools/check.py --http
 
 check-extended:
 	python3 tools/check.py --extended

@@ -58,7 +58,8 @@ make check
 ```
 
 `make check` builds the native and Java examples, checks the IDL files, and runs
-the core lessons. `make check-all` also runs the Go, Rust, and extended lessons.
+the core lessons. `make check-all` also runs the Go, Rust, HTTP interoperability,
+and extended lessons.
 To reuse build outputs for one lesson, run
 `python3 tools/check.py --example evolution --skip-build`.
 For a Windows compiler, see [Apache’s release downloads](https://thrift.apache.org/download).
@@ -99,6 +100,14 @@ in one terminal and `cargo run --locked --bin client` in another.
 
 From the repository root, `make check-go-rust` generates the bindings, builds
 the examples, and tests all four client and server combinations.
+
+### Thrift over HTTP
+
+The [C++](part3/cpp/http/README.md), [Go](part3/go/http/README.md), and
+[Rust](part3/rust/http/README.md) clients send a Binary protocol Hello call in
+an HTTP POST and print `Hello world!`. Run `make check-http` from the repository
+root to test all nine client and server combinations. For manual runs, start
+one server at a time or set a separate `THRIFT_PORT` for each pair.
 
 ### Node.js and browser JavaScript
 
