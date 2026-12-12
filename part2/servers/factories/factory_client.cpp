@@ -23,8 +23,7 @@ int main(int argv, char * argc[]) {
         client.motd(msg);
         std::cout << msg << std::endl;
         std::cout << "Enter to call motd, 'q' to quit" << std::endl;
-        std::getline(std::cin, msg);
-    } while (0 != msg.compare("q"));
+    } while (std::getline(std::cin, msg) && msg != "q");
     trans->close();
 }
 

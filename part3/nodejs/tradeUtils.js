@@ -5,7 +5,7 @@ var getTimeStamp = exports.getTimeStamp = function() {
   var date = new Date();
   return new TradeTypes.TimeStamp({
     year: date.getFullYear(),
-    month: date.getMonth(),
+    month: date.getMonth() + 1,
     day: date.getDate(),
     hour: date.getHours(),
     minute: date.getMinutes(),

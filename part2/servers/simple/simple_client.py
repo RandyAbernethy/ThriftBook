@@ -16,7 +16,10 @@ client = Message.Client(proto)
 trans.open()
 while True:
     print("[Client] received: %s" % client.motd())
-    line = input("Enter 'q' to exit, anything else to continue: ")
+    try:
+        line = input("Enter 'q' to exit, anything else to continue: ")
+    except EOFError:
+        break
     if line == 'q':
         break
         

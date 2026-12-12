@@ -7,6 +7,7 @@
 #include <thrift/server/TNonblockingServer.h>
 #include <thrift/concurrency/ThreadManager.h>
 #include <thrift/concurrency/ThreadFactory.h>
+#include <future>
 #include <memory>
 #include <thread>
 #include <iostream>
@@ -81,7 +82,6 @@ int main() {
     //Setup server parameters
     auto port = 9090;
     auto hw_threads = std::thread::hardware_concurrency();
-    int io_threads = hw_threads / 2 + 1;
     int worker_threads = hw_threads * 1.5 + 1;
     auto trans = make_shared<TNonblockingServerSocket>(port);
 
@@ -98,8 +98,16 @@ int main() {
 
     //Start the server on a background thread
     TNonblockingServer server(proc_fac, proto_fac, trans, thread_man);
-    server.setNumIOThreads(io_threads);
-    std::thread server_thread([&server](){server.serve();});
+    //One I/O thread lets this example wait for its stop notification pipe.
+    server.setNumIOThreads(1);
+    std::promise<void> ready;
+    auto listening = ready.get_future();
+    std::thread server_thread([&server, &ready]() {
+        server.registerEvents(nullptr);
+        ready.set_value();
+        server.serve();
+    });
+    listening.wait();
 
     //Log status and wait for user to quit
     std::string str;
@@ -108,8 +116,7 @@ int main() {
                   << server.getNumIOThreads() << '/'
                   << thread_man->workerCount() << "):"
                   << port << "] Enter 'q' to quit" << std::endl;
-        std::getline(std::cin, str);
-    } while (str[0] != 'q');
+    } while (std::getline(std::cin, str) && str[0] != 'q');
 
     //Stop the server, wait for I/O and worker threads then exit
     server.stop();

@@ -76,10 +76,9 @@ service TradeHistory {
      *                  as a BadFish exception, if set false all of the bad 
      *                  fish symbols are thrown using the BadFishes 
      *                  exception.
-     * @return list of trades cooresponding to the fish supplied, the list
-     *         returned need not be in the same order as the input list
-     * @throws BadFish first fish discovered to be invalid or without a 
-     *                 trade history (only occurs if skip_bad_fish=false)
+     * @return trades for the supplied fish symbols
+     * @throws BadFish first invalid fish symbol if fail_fast is true
+     * @throws BadFishes all invalid fish symbols if fail_fast is false
      */
     list<Trade> GetLastSaleList(1: set<string> fishes
                                 2: bool fail_fast=false) 

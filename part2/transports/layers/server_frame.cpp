@@ -5,7 +5,6 @@
 #include <memory>
 #include <string>
 #include <iostream>
-#include <memory>
 
 using namespace apache::thrift::transport;
 using std::shared_ptr;
@@ -23,16 +22,19 @@ int main()
     acceptor->listen();
     std::cout << "[Server] listening on port " << port << std::endl;
 
-    do {
+    while (true) {
         auto trans_ep = acceptor->accept();
         auto trans = make_shared<TFramedTransport>(trans_ep);
         auto len = trans->read(reinterpret_cast<uint8_t *>(buf), buf_size);
-        buf[(0 < len && len < buf_size) ? len : 0] = '\0';
-        std::cout << "[Server] handling request: " << buf << std::endl;
+        std::string request(buf, len);
+        std::cout << "[Server] handling request: " << request << std::endl;
         trans->write(reinterpret_cast<const uint8_t *>(msg.c_str()), msg.length());
         trans->flush();
         trans->close();
-    } while (0 != stop_cmd.compare(0, std::string::npos, buf, 4));
+        if (request.compare(0, stop_cmd.size(), stop_cmd) == 0) {
+            break;
+        }
+    }
 
     std::cout << "[Server] exiting" << std::endl;
     acceptor->close();

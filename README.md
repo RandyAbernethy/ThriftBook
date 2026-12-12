@@ -57,6 +57,24 @@ other, run `make && ./client`, `python3 hello_client.py`, or `ant run`.
 
 ## Part III examples
 
+### Go and Rust
+
+These standalone Hello examples use buffered TCP and the binary protocol on
+`127.0.0.1:9090`. Each client calls `getMessage("world")` and prints `Hello world`.
+Start one server at a time. Either client works with either server.
+
+For [Go](part3/go/simple), use Go 1.26 or later. From `part3/go/simple`, generate
+the bindings with `thrift --gen go:skip_remote hello.thrift`. Run
+`go run ./server` in one terminal and `go run ./client` in another.
+
+For [Rust](part3/rust/simple), use Rust and Cargo 1.89 or later.
+From `part3/rust/simple`, run `mkdir -p gen-rs` and
+`thrift --gen rs -out gen-rs hello.thrift`. Run `cargo run --locked --bin server`
+in one terminal and `cargo run --locked --bin client` in another.
+
+From the repository root, `make check-go-rust` generates the bindings, builds
+the examples, and tests all four client and server combinations.
+
 ### Node.js and browser JavaScript
 
 Use Node.js 22 or later. Run `npm --prefix part3 ci` and

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the book examples and exercise the C, C++, Java and Python demos."""
+"""Build and exercise the book's core examples or the Go and Rust Hello examples."""
 
 import argparse
 from collections import defaultdict
@@ -124,6 +124,25 @@ def java(directory, classname):
     return ("java", "-cp", f"{ROOT / 'target/ant-lib'}/*:{classes}", classname)
 
 
+def check_go_rust():
+    go = "part3/go/simple"
+    rust = "part3/rust/simple"
+    build(go, "thrift", "--gen", "go:skip_remote", "hello.thrift")
+    (ROOT / rust / "gen-rs").mkdir(exist_ok=True)
+    build(rust, "thrift", "--gen", "rs", "-out", "gen-rs", "hello.thrift")
+    with tempfile.TemporaryDirectory() as directory:
+        binaries = Path(directory)
+        build(go, "go", "build", "-o", str(binaries / "go-client"), "./client")
+        build(go, "go", "build", "-o", str(binaries / "go-server"), "./server")
+        rust_target = ROOT / rust / "target"
+        build(rust, "cargo", "build", "--locked", "--target-dir", str(rust_target))
+        clients = (binaries / "go-client", rust_target / "debug/client")
+        for path, executable in ((go, binaries / "go-server"), (rust, rust_target / "debug/server")):
+            with server(path, 9090, str(executable)):
+                for client in clients:
+                    check(path, "Hello world", str(client))
+
+
 def check_examples():
     directory = "part1/hello"
     with server(directory, 9090, PYTHON, "hello_server.py"):
@@ -163,6 +182,11 @@ def check_examples():
     check(directory, "Wrote", *java(directory, "CompFileWrite"))
     check(directory, "Wrote Trade", PYTHON, "json_file_write.py")
     check(directory, "Wrote", "./proto_write_times", "m", "b")
+    with tempfile.TemporaryDirectory() as output:
+        benchmark = ROOT / directory / "proto_write_times"
+        check(output, "Wrote 27000000 bytes", str(benchmark), "f", "b", "b")
+        if (Path(output) / "data.benchmark").stat().st_size != 27_000_000:
+            raise RuntimeError("buffered binary benchmark wrote an incomplete file")
 
     directory = "part2/transports"
     check(f"{directory}/borrow", "Trade(", "./borrow")
@@ -192,16 +216,16 @@ def check_examples():
     for command in (("./server",), java(directory, "ThreadedServer")):
         with server(directory, 9090, *command):
             check(directory, "Apache Thrift!!", "./client")
-            check(directory, "[Client] received:", PYTHON, "simple_client.py", input_text="q\n")
+            check(directory, "[Client] received:", PYTHON, "simple_client.py")
     directory = "part2/servers/events"
     with server(directory, 9090, "./server"):
         for client in ("./client", "./client2"):
-            check(directory, "Enter to call motd", client, input_text="q\n")
+            check(directory, "Enter to call motd", client)
     directory = "part2/servers/factories"
     for command in (("./server",), (PYTHON, "factory_server.py"), java(directory, "FactoryServer")):
         with server(directory, 9090, *command):
-            check(directory, "Enter to call motd", "./client", input_text="q\n")
-            check(directory, "received:", PYTHON, "factory_client.py", input_text="q\n")
+            check(directory, "Enter to call motd", "./client")
+            check(directory, "received:", PYTHON, "factory_client.py")
             check(directory, "Message from server:", *java(directory, "FactoryClient"), input_text="q\n")
     directory = "part2/servers/multiservice"
     with server(directory, 9090, *java(directory, "MultiServiceServer")):
@@ -246,7 +270,8 @@ def check_examples():
         check(path, "Hello", "./client")
     path = "part3/cpp/nbsvr"
     with server(path, 9090, "./server"):
-        check(path, "127.61", "./client", input_text="q\n")
+        check(path, "127.61", "./client")
+    check(path, "service complete, exiting.", "./server")
     path = "part3/cpp/nvi"
     for executable in ("./nvi_server", "./vi_server"):
         with server(path, 8585, executable):
@@ -265,6 +290,7 @@ def check_examples():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--go-rust", action="store_true", help="build and test the Go and Rust Hello examples")
     parser.add_argument("--skip-build", action="store_true", help="reuse the existing build outputs")
     parser.add_argument("--jobs", type=int, default=4, help="parallel jobs per native build")
     args = parser.parse_args()
@@ -272,6 +298,10 @@ def main():
     version = subprocess.check_output(["thrift", "--version"], text=True).strip()
     if version != "Thrift version 0.25.0":
         parser.error(f"expected Thrift 0.25.0, found {version}")
+    if args.go_rust:
+        check_go_rust()
+        print("Go and Rust Hello examples passed.")
+        return
     if not args.skip_build:
         build_examples(args.jobs)
     check_examples()

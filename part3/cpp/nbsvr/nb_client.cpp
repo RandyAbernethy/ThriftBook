@@ -36,8 +36,7 @@ int main() {
                       << trade.size  << " @ " 
                       << trade.price <<  std::endl;
             std::cout << "enter 'q' to quit, anything else to GetLastSale" << std::endl;
-            std::getline(std::cin, input);
-        } while (input[0] != 'q');
+        } while (std::getline(std::cin, input) && input[0] != 'q');
     } catch(const TTransportException& te) {
         std::cout << "Client caught a TTransportException: " << te.what() << std::endl;
     } catch(const TException& e) {

@@ -140,6 +140,7 @@ int main(int argc, char *argv[]) {
         i += proto->writeFieldStop();
         i += proto->writeStructEnd();
     }
+    trans->flush();
 
     //Report the results
     std::cout << "elapsed: " << clock.elapsed(start, clock.now()) 
