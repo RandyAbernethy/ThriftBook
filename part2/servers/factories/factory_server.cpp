@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "gen-cpp/Message.h"
 #include <thrift/protocol/TJSONProtocol.h>
 #include <thrift/server/TThreadedServer.h>
@@ -52,7 +53,7 @@ int main(int argc, char **argv) {
     auto handler_fac = make_shared<MessageHandlerFactory>();
     auto proc_fac = make_shared<MessageProcessorFactory>(handler_fac);
 
-    auto trans_svr = make_shared<TServerSocket>(9090);
+    auto trans_svr = make_shared<TServerSocket>(lesson_port(9090));
     auto trans_fac = make_shared<TFramedTransportFactory>();
     auto proto_fac = make_shared<TJSONProtocolFactory>();
 

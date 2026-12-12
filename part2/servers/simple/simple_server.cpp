@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "gen-cpp/Message.h"
 #include <thrift/protocol/TBinaryProtocol.h>
 #include <thrift/transport/TServerSocket.h>
@@ -28,7 +29,7 @@ private:
 
 int main() {
     MessageProcessor proc(make_shared<MessageHandler>());
-    TServerSocket trans_svr(9090);
+    TServerSocket trans_svr(lesson_port(9090));
     trans_svr.listen();
     while (true) {
         auto trans = make_shared<TBufferedTransport>(trans_svr.accept());

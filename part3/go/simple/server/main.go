@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"os"
 
 	"github.com/RandyAbernethy/ThriftBook/part3/go/simple/gen-go/hello"
 	"github.com/apache/thrift/lib/go/thrift"
@@ -15,7 +16,11 @@ func (helloHandler) GetMessage(_ context.Context, name string) (string, error) {
 }
 
 func main() {
-	const address = "127.0.0.1:9090"
+	port := os.Getenv("THRIFT_PORT")
+	if port == "" {
+		port = "9090"
+	}
+	address := "127.0.0.1:" + port
 	socket, err := thrift.NewTServerSocket(address)
 	if err != nil {
 		log.Fatal(err)

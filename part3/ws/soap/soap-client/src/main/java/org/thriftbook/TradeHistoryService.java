@@ -31,7 +31,7 @@ public class TradeHistoryService
         URL url = null;
         WebServiceException e = null;
         try {
-            url = URI.create("http://localhost:8080/soap-server/tradehistory?wsdl").toURL();
+            url = URI.create("http://localhost:" + System.getenv().getOrDefault("THRIFT_PORT", "8080") + "/soap-server/tradehistory?wsdl").toURL();
         } catch (MalformedURLException ex) {
             e = new WebServiceException(ex);
         }

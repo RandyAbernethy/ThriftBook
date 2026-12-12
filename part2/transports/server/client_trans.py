@@ -1,10 +1,11 @@
 # Apache Thrift Network Transport Client in Python
 
+import os
 import sys
 
 from thrift.transport import TSocket			
 
-trans = TSocket.TSocket("localhost", 9090)
+trans = TSocket.TSocket("localhost", int(os.getenv("THRIFT_PORT", "9090")))
 trans.open()
 trans.write(sys.argv[1].encode("utf-8"))
 trans.flush()

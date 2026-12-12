@@ -1,5 +1,6 @@
 // Apache Thrift Manual Framing Network Transport Client in C++ 
 
+#include "../../../tools/example_port.h"
 #include <thrift/transport/TSocket.h>
 #include <string>
 #include <iostream>
@@ -8,7 +9,7 @@ using namespace apache::thrift::transport;
 
 int main(int argc, char **argv)
 {
-    TSocket trans("localhost", 9090);
+    TSocket trans("localhost", lesson_port(9090));
     const auto max_frame_size = static_cast<uint32_t>(trans.getConfiguration()->getMaxFrameSize());
     const std::string msg = (argc > 1) ? argv[1] : "Test";
     if (msg.size() > max_frame_size) {

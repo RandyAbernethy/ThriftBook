@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "gen-cpp/trade_report_types.h"
 #include "gen-cpp/TradeHistory.h"
 #include <thrift/Thrift.h>
@@ -17,7 +18,7 @@ using std::shared_ptr;
 using std::make_shared;
 
 int main() {
-    auto trans_ep = make_shared<TSocket>("localhost", 9090);
+    auto trans_ep = make_shared<TSocket>("localhost", lesson_port(9090));
     auto trans = make_shared<TFramedTransport>(trans_ep);
     auto proto = make_shared<TCompactProtocolT<TFramedTransport>>(trans);
     TradeHistoryClient client(proto);

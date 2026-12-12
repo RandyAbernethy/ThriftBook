@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "gen-cpp/Message.h"
 #include <thrift/transport/TSocket.h>
 #include <thrift/transport/TBufferTransports.h>
@@ -13,7 +14,7 @@ using std::shared_ptr;
 class ThriftProxy {
 public:
     ThriftProxy() :
-        trans(std::make_shared<TBufferedTransport>(std::make_shared<TSocket>("localhost", 9090))),
+        trans(std::make_shared<TBufferedTransport>(std::make_shared<TSocket>("localhost", lesson_port(9090)))),
         proto(std::make_shared<TCompactProtocol>(trans)),
         client_(proto) 
     {

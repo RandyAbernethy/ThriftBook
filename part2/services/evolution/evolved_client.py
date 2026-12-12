@@ -1,3 +1,4 @@
+import os
 import sys
 sys.path.append("gen-py")
 
@@ -5,7 +6,7 @@ from thrift.transport import TSocket
 from thrift.protocol import TBinaryProtocol
 from evolved import SocialLookup
 
-trans = TSocket.TSocket("localhost", 9090)
+trans = TSocket.TSocket("localhost", int(os.getenv("THRIFT_PORT", "9090")))
 proto = TBinaryProtocol.TBinaryProtocol(trans)
 client = SocialLookup.Client(proto)
 

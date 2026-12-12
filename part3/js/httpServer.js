@@ -25,7 +25,7 @@ var serverOpt = {
 }                                   
 
 //Create and start the web server 
-var port = 9090;                            		
+var port = Number(process.env.THRIFT_PORT ?? 9090);
 thrift.createWebServer(serverOpt).listen(port);                        		
 console.log("Http/Thrift Server running on port: " + port);
 

@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "gen-cpp/tree_types.h"
 #include "gen-cpp/simple.h"
 #include <thrift/transport/TSocket.h>
@@ -11,7 +12,7 @@ using namespace apache::thrift::protocol;
 using std::make_shared;
 
 int main() {
-    auto trans = make_shared<TSocket>("localhost", 9090);
+    auto trans = make_shared<TSocket>("localhost", lesson_port(9090));
     auto proto = make_shared<TBinaryProtocol>(trans);
     simpleClient client(proto);
 

@@ -99,7 +99,7 @@ var ServerOpt = {
   protocol: Thrift.TBinaryProtocol,
   transport: Thrift.TFramedTransport
 }
-var port = 8585;
+var port = Number(process.env.THRIFT_PORT ?? 8585);
 Thrift.createServer(TradeHistory, TradeHistoryHandler, ServerOpt).listen(port, function() {
   console.log("Thrift Server running on port: " + port);
 });

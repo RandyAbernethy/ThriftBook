@@ -6,7 +6,7 @@ import org.apache.thrift.protocol.TBinaryProtocol;
 public class ThriftClient {
     public static void main(String[] args) 
             throws IOException, TException {
-        TSocket trans = new TSocket("localhost", 9090);
+        TSocket trans = new TSocket("localhost", Integer.parseInt(System.getenv().getOrDefault("THRIFT_PORT", "9090")));
         TBinaryProtocol proto = new TBinaryProtocol(trans);
         TradeHistory.Client client = new TradeHistory.Client(proto);
 

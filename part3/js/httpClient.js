@@ -9,7 +9,7 @@ var options = {
    https: false
 };
 
-var connection = thrift.createHttpConnection("localhost", 9090, options);
+var connection = thrift.createHttpConnection("localhost", Number(process.env.THRIFT_PORT ?? 9090), options);
 var client = thrift.createHttpClient(helloSvc, connection);
 
 connection.on("error", function(err) {

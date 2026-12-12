@@ -25,13 +25,13 @@ var serverOpt = {
       "/hello": helloSvcOpt
     },
     headers: {
-      "Content-Security-Policy": "default-src 'self'; connect-src http://localhost:9099",
+      "Content-Security-Policy": "default-src 'self'; connect-src " + (process.env.THRIFT_RPC_ORIGIN ?? "http://localhost:9099"),
       "X-Frame-Options": "SAMEORIGIN",
     }
 }
 
 //Create and start the web server
-var port = process.argv[2];
+var port = Number(process.argv[2] ?? process.env.THRIFT_PORT ?? 9098);
 thrift.createWebServer(serverOpt).listen(port);                                 
 console.log("Http/Thrift Server running on port: " + port);
 console.log("Serving files from: " + __dirname);

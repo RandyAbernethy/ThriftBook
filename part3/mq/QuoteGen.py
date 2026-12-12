@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 import sys
 import pika
 import time
@@ -9,13 +10,14 @@ from thrift.protocol import TCompactProtocol
 from trade_report import ttypes
 
 connection = pika.BlockingConnection(
-        pika.ConnectionParameters(host='localhost'))
+        pika.ConnectionParameters(host="localhost", port=int(os.getenv("THRIFT_PORT", "5672"))))
 channel = connection.channel()
 channel.queue_declare(queue='trade_reports')
 
 tr = ttypes.TradeReport()
 
-for seq_num in range(1,20):
+count = int(sys.argv[1]) if len(sys.argv) > 1 else 19
+for seq_num in range(1, count + 1):
     time.sleep(seq_num%4)
 
     tr.symbol = ["CSCO", "MSFT", "IBM", "VMW", "INTC"][seq_num%5]

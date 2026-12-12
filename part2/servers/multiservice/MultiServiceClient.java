@@ -10,7 +10,7 @@ import org.apache.thrift.transport.TTransport;
 
 public class MultiServiceClient {
     public static void main(String[] args) throws TException {
-        try (TTransport trans = new TFramedTransport(new TSocket("localhost", 9090));
+        try (TTransport trans = new TFramedTransport(new TSocket("localhost", Integer.parseInt(System.getenv().getOrDefault("THRIFT_PORT", "9090"))));
              Scanner input = new Scanner(System.in)) {
             TProtocol proto = new TJSONProtocol(trans);
 

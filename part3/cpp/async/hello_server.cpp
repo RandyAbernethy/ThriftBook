@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "gen-cpp/helloSvc.h"
 #include <thrift/server/TSimpleServer.h>
 #include <thrift/transport/TServerSocket.h>
@@ -22,7 +23,7 @@ public:
 int main() {
     auto handler = make_shared<helloSvcHandler>();
     auto proc = make_shared<helloSvcProcessor>(handler);
-    auto trans_svr = make_shared<TServerSocket>(9090);
+    auto trans_svr = make_shared<TServerSocket>(lesson_port(9090));
     auto trans_fac = make_shared<TBufferedTransportFactory>();
     auto proto_fac = make_shared<TBinaryProtocolFactory>();
     TSimpleServer server(proc, trans_svr, trans_fac, proto_fac);

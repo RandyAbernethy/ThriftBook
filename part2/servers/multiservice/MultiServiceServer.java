@@ -24,7 +24,7 @@ public class MultiServiceServer {
     }
 
     public static void main(String[] args) throws TTransportException, IOException, InterruptedException {
-        TNonblockingServerSocket trans_svr = new TNonblockingServerSocket(9090);
+        TNonblockingServerSocket trans_svr = new TNonblockingServerSocket(Integer.parseInt(System.getenv().getOrDefault("THRIFT_PORT", "9090")));
         TMultiplexedProcessor proc = new TMultiplexedProcessor();
         proc.registerProcessor("Message", new Message.Processor<>(new MessageHandler()));
         proc.registerProcessor("ServerTime", new ServerTime.Processor<>(new ServerTimeHandler()));

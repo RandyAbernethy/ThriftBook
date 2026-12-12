@@ -16,7 +16,7 @@ public class ServerFrame {
         final String stop_cmd = "STOP";
         final int buf_size = 1024*8;
         byte[] buf = new byte[buf_size];
-        final int port = 9090;
+        final int port = Integer.parseInt(System.getenv().getOrDefault("THRIFT_PORT", "9090"));
 
         TServerTransport acceptor = new TServerSocket(port);
         acceptor.listen();

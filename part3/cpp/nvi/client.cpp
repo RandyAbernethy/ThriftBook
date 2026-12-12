@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "gen-cpp/NVITest.h"
 #include "gen-cpp/nvi_types.h"
 #include <thrift/transport/TSocket.h>
@@ -15,7 +16,7 @@ using std::make_shared;
 
 int main(int argc, char** argv) {
     shared_ptr<TTransport> trans;
-    trans = make_shared<TSocket>("localhost", 8585);
+    trans = make_shared<TSocket>("localhost", lesson_port(8585));
     trans = make_shared<TBufferedTransport>(trans);
     auto proto = make_shared<TBinaryProtocol>(trans);
     NVITestClient client(proto);

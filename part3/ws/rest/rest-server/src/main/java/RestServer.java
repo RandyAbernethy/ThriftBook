@@ -11,7 +11,8 @@ import java.net.URI;
 
 @Path("tradehistory")
 public class RestServer {
-    public static final String BASE_URI = "http://localhost:8080/rest-server/";
+    public static final String BASE_URI = "http://localhost:"
+        + System.getenv().getOrDefault("THRIFT_PORT", "8080") + "/rest-server/";
 
     public static void main(String[] args) throws IOException {
         GrizzlyHttpServerFactory.createHttpServer(URI.create(BASE_URI), 

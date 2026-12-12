@@ -1,5 +1,15 @@
 # Browser JavaScript examples
 
+The [Hello](hello.thrift) and [declared exception](helloExc.thrift) IDLs use
+Thrift JSON over HTTP or WebSockets. The named check exercises the pages in
+Chromium and expects `Hello Ginger` or the declared `No name` error.
+
+```sh
+npm --prefix part3 ci
+npm --prefix part3 exec -- playwright install --with-deps chromium
+make check-example EXAMPLE=browser
+```
+
 From the repository root, install the locked npm dependencies and generate the
 browser and Node.js bindings. Set `THRIFT_SHARE` if you installed Thrift outside
 `/usr/local`.

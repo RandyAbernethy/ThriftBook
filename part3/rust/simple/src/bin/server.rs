@@ -1,3 +1,5 @@
+use std::env;
+
 use thrift::protocol::{TBinaryInputProtocolFactory, TBinaryOutputProtocolFactory};
 use thrift::server::TServer;
 use thrift::transport::{TBufferedReadTransportFactory, TBufferedWriteTransportFactory};
@@ -12,7 +14,8 @@ impl HelloSyncHandler for HelloHandler {
 }
 
 fn main() -> thrift::Result<()> {
-    let address = "127.0.0.1:9090";
+    let port = env::var("THRIFT_PORT").unwrap_or_else(|_| "9090".into());
+    let address = format!("127.0.0.1:{port}");
     let processor = HelloSyncProcessor::new(HelloHandler);
     let mut server = TServer::new(
         TBufferedReadTransportFactory::new(),

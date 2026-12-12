@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "server_event_handler.h"				
 #include "gen-cpp/Message.h"
 #include <thrift/transport/TServerSocket.h>
@@ -36,7 +37,7 @@ private:
 
 int main(int argc, char **argv) {
   //Setup the socket server and the service processor and handler
-  const int port = 9090;
+  const int port = lesson_port(9090);
   auto handler = make_shared<MessageHandler>();			
   auto proc = make_shared<MessageProcessor>(handler);		
   auto trans_svr = make_shared<TServerSocket>(port);		

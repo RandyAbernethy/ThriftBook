@@ -10,7 +10,8 @@ internal static class TradeClient
 {
     public static async Task RunAsync(int calls, CancellationToken cancellationToken)
     {
-        using var transport = new TNamedPipeTransport("TradeStream", new TConfiguration());
+        using var transport = new TNamedPipeTransport(
+            Environment.GetEnvironmentVariable("THRIFT_PIPE") ?? "TradeStream", new TConfiguration());
         await transport.OpenAsync(cancellationToken);
         using var protocol = new TCompactProtocol(transport);
         var client = new TradeStream.Client(protocol);

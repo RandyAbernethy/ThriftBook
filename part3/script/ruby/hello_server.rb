@@ -10,7 +10,7 @@ class HelloHandler
   end
 end
 
-port = 9095
+port = Integer(ENV.fetch("THRIFT_PORT", "9095"))
 handler = HelloHandler.new()
 processor = HelloSvc::Processor.new(handler)
 trans_svr_ep = Thrift::ServerSocket.new(port)

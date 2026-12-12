@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "gen-cpp/helloSvc.h"
 #include <thrift/transport/TSocket.h>
 #include <thrift/transport/TBufferTransports.h>
@@ -12,7 +13,7 @@ using std::make_shared;
 
 int main() {
     shared_ptr<TTransport> trans;
-    trans = make_shared<TSocket>("localhost", 9090);
+    trans = make_shared<TSocket>("localhost", lesson_port(9090));
     trans = make_shared<TBufferedTransport>(trans);
     auto proto = make_shared<TBinaryProtocol>(trans);
     helloSvcClient client(proto);

@@ -1,5 +1,6 @@
 # Apache Thrift User Defined Exception Client in Python
 
+import os
 import sys
 sys.path.append("gen-py")
 
@@ -9,7 +10,7 @@ from thrift.protocol import TBinaryProtocol
 from excep import TradeHistory
 from excep.ttypes import BadFish
 
-trans = TSocket.TSocket("localhost", 9090)
+trans = TSocket.TSocket("localhost", int(os.getenv("THRIFT_PORT", "9090")))
 trans = TTransport.TBufferedTransport(trans)
 proto = TBinaryProtocol.TBinaryProtocol(trans)
 client = TradeHistory.Client(proto)

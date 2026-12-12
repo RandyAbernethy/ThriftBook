@@ -1,0 +1,85 @@
+name: Build and test the book examples
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: examples-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BUILD_JOBS: '4'
+      RUSTUP_TOOLCHAIN: '1.89.0'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: part3/package-lock.json
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: part3/go/simple/go.mod
+          cache-dependency-path: part3/go/simple/go.sum
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install native and scripting prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ant bison build-essential cmake flex libboost-dev libevent-dev libglib2.0-dev \
+            libssl-dev pkg-config python3-venv zlib1g-dev \
+            composer php-cli php-mbstring unzip libbit-vector-perl libclass-accessor-perl \
+            ruby ruby-dev haxe neko rabbitmq-server
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          gem install --user-install thrift -v 0.25.0 --no-document
+          haxelib setup "$RUNNER_TEMP/haxelib"
+          haxelib install uuid 2.4.1 --quiet
+
+      - name: Install Apache Thrift and Python dependencies
+        run: |
+          prefix="$RUNNER_TEMP/thrift"
+          bash tools/install-thrift.sh "$prefix"
+          python3 -m venv "$RUNNER_TEMP/thriftbook-python"
+          "$RUNNER_TEMP/thriftbook-python/bin/python" -m pip install -r requirements.txt
+          printf '%s\n' "$prefix/bin" "$RUNNER_TEMP/thriftbook-python/bin" >> "$GITHUB_PATH"
+          {
+            echo "CPPFLAGS=-I$prefix/include"
+            echo "LDFLAGS=-L$prefix/lib"
+            echo "LD_LIBRARY_PATH=$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+            echo "THRIFT_SHARE=$prefix/share/thrift"
+          } >> "$GITHUB_ENV"
+
+      - name: Install Chromium and Apache Tomcat
+        run: |
+          npm --prefix part3 ci
+          npm --prefix part3 exec -- playwright install --with-deps chromium
+          tomcat=apache-tomcat-10.1.63
+          archive="$RUNNER_TEMP/$tomcat.tar.gz"
+          curl -fsSL --retry 3 "https://archive.apache.org/dist/tomcat/tomcat-10/v10.1.63/bin/$tomcat.tar.gz" -o "$archive"
+          printf '%s  %s\n' \
+            389f995f6b4abd81a5862b11ab3f239dcd22a158cd62ef97020aed6b1d6780a286f451a75db955d75495185217151373234970ddaf0de91ab3ed29cb0ded3ec3 \
+            "$archive" | sha512sum -c -
+          tar -xf "$archive" -C "$RUNNER_TEMP"
+          echo "CATALINA_HOME=$RUNNER_TEMP/$tomcat" >> "$GITHUB_ENV"
+
+      - name: Run the lesson checks
+        run: make check-all

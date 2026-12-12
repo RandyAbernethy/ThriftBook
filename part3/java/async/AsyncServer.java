@@ -91,14 +91,14 @@ public class AsyncServer {
 
         TProcessor proc = new TradeReporting.TradeHistory.AsyncProcessor(
             new AsyncTradeHistoryHandler(floor.getQ()));
-        TNonblockingServerSocket trans_svr = new TNonblockingServerSocket(9090);
+        TNonblockingServerSocket trans_svr = new TNonblockingServerSocket(Integer.parseInt(System.getenv().getOrDefault("THRIFT_PORT", "9090")));
         TServer server = 
             new THsHaServer(new THsHaServer.Args(trans_svr)
                 .processor(proc)
                 .protocolFactory(new TBinaryProtocol.Factory())
                 .minWorkerThreads(4)
                 .maxWorkerThreads(4));
-        System.out.println("[Server] listening on port 9090");
+        System.out.println("[Server] listening on port " + System.getenv().getOrDefault("THRIFT_PORT", "9090"));
         server.serve();
     }
 }

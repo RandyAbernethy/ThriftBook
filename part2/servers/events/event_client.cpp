@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "gen-cpp/Message.h"
 #include <thrift/transport/TSocket.h>
 #include <thrift/transport/TBufferTransports.h>
@@ -13,7 +14,7 @@ using std::shared_ptr;
 
 int main(int argv, char * argc[]) {
     shared_ptr<TTransport> trans;
-    trans = make_shared<TSocket>("localhost", 9090);
+    trans = make_shared<TSocket>("localhost", lesson_port(9090));
     trans = make_shared<TBufferedTransport>(trans);
     auto proto = make_shared<TCompactProtocol>(trans);
     MessageClient client(proto);

@@ -1,10 +1,13 @@
+use std::env;
+
 use thrift::protocol::{TBinaryInputProtocol, TBinaryOutputProtocol};
 use thrift::transport::{TBufferedReadTransport, TBufferedWriteTransport, TIoChannel, TTcpChannel};
 use thriftbook_hello::hello::{HelloSyncClient, THelloSyncClient};
 
 fn main() -> thrift::Result<()> {
     let mut socket = TTcpChannel::new();
-    socket.open("127.0.0.1:9090")?;
+    let port = env::var("THRIFT_PORT").unwrap_or_else(|_| "9090".into());
+    socket.open(format!("127.0.0.1:{port}"))?;
     let (reader, writer) = socket.split()?;
 
     let input = TBinaryInputProtocol::new(TBufferedReadTransport::new(reader), true);

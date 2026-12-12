@@ -1,5 +1,6 @@
 // Apache Thrift Frame Layer Network Transport Server in C++ 
 
+#include "../../../tools/example_port.h"
 #include <thrift/transport/TServerSocket.h>
 #include <thrift/transport/TBufferTransports.h>
 #include <memory>
@@ -16,7 +17,7 @@ int main()
     const std::string stop_cmd("STOP");
     const int buf_size = 1024*8;
     char buf[buf_size] = "";
-    auto port = 9090;
+    auto port = lesson_port(9090);
 
     auto acceptor = std::make_shared<TServerSocket>(port);
     acceptor->listen();

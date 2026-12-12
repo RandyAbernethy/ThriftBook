@@ -5,7 +5,7 @@ $:.push('gen-rb')
 require 'hello_svc'
 
 begin
-  trans_ep = Thrift::Socket.new('localhost', 9095)
+  trans_ep = Thrift::Socket.new('localhost', Integer(ENV.fetch("THRIFT_PORT", "9095")))
   trans_buf = Thrift::BufferedTransport.new(trans_ep)
   proto = Thrift::BinaryProtocolAccelerated.new(trans_buf)
   client = HelloSvc::Client.new(proto)

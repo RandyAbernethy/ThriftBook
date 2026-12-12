@@ -13,21 +13,24 @@ import static org.junit.Assert.assertEquals;
 
 public class TradeHistoryTest {
     private HttpServer server;
+    private Client client;
     private WebTarget target;
 
     @Before
     public void setUp() throws Exception {
         server = GrizzlyHttpServerFactory.createHttpServer(
-                    URI.create(RestServer.BASE_URI), 
+                    URI.create("http://127.0.0.1:0/rest-server/"),
                     new ResourceConfig().registerClasses(RestServer.class)
                         .property("jersey.config.server.wadl.disableWadl", true));
-        Client c = ClientBuilder.newClient();
-        target = c.target(RestServer.BASE_URI);
+        int port = server.getListeners().iterator().next().getPort();
+        client = ClientBuilder.newClient();
+        target = client.target("http://127.0.0.1:" + port + "/rest-server/");
     }
 
     @After
     public void tearDown() throws Exception {
-        server.stop();
+        if (client != null) client.close();
+        if (server != null) server.shutdownNow();
     }
 
     @Test

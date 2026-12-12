@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "gen-cpp/SocialUpdate.h"
 #include <thrift/transport/TBufferTransports.h>
 #include <thrift/protocol/TBinaryProtocol.h>
@@ -50,7 +51,7 @@ public:
 int main(int argc, char **argv) {
   auto handler = make_shared<SocialUpdateHandler>();
   auto proc = make_shared<SocialUpdateProcessor>(handler);
-  auto trans_svr = make_shared<TServerSocket>(9090);
+  auto trans_svr = make_shared<TServerSocket>(lesson_port(9090));
   auto trans_fac = make_shared<TBufferedTransportFactory>();
   auto proto_fac = make_shared<TBinaryProtocolFactory>();
   TSimpleServer server(proc, trans_svr, trans_fac, proto_fac);

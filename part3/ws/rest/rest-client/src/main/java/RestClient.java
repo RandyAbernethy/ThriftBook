@@ -23,7 +23,7 @@ public class RestClient {
     public static void main(String[] args) throws IOException {
         int count = args.length == 0 ? 1_000_000 : Integer.parseInt(args[0]);
         try (Client client = ClientBuilder.newClient()) {
-            WebTarget target = client.target("http://localhost:8080/rest-server/");
+            WebTarget target = client.target("http://localhost:" + System.getenv().getOrDefault("THRIFT_PORT", "8080") + "/rest-server/");
             TradeReport trade = null;
             for (int i = 0; i < count; i++) {
                 trade = target.path("tradehistory/get_last_sale")

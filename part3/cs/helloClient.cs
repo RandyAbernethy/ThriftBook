@@ -11,8 +11,9 @@ internal static class HelloClient
 {
     public static async Task RunAsync(CancellationToken cancellationToken)
     {
+        int port = int.Parse(Environment.GetEnvironmentVariable("THRIFT_PORT") ?? "8585");
         using var transport = new TBufferedTransport(
-            new TSocketTransport(IPAddress.Loopback, 8585, new TConfiguration()));
+            new TSocketTransport(IPAddress.Loopback, port, new TConfiguration()));
         await transport.OpenAsync(cancellationToken);
         using var protocol = new TBinaryProtocol(transport);
         var client = new helloSvc.Client(protocol);

@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "gen-cpp/trade_report_types.h"
 #include "gen-cpp/TradeHistory.h"
 #include <thrift/TProcessor.h>
@@ -80,7 +81,7 @@ private:
 
 int main() {
     //Setup server parameters
-    auto port = 9090;
+    auto port = lesson_port(9090);
     auto hw_threads = std::thread::hardware_concurrency();
     int worker_threads = hw_threads * 1.5 + 1;
     auto trans = make_shared<TNonblockingServerSocket>(port);

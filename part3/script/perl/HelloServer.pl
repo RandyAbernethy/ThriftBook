@@ -24,7 +24,7 @@ package HelloSvcHandler {
     }
 }
 
-my $trans  = Thrift::ServerSocket->new(9095);
+my $trans  = Thrift::ServerSocket->new(($ENV{THRIFT_PORT} // 9095));
 my $proc   = helloSvcProcessor->new(HelloSvcHandler->new);
 my $server = Thrift::ForkingServer->new($proc, $trans);
 

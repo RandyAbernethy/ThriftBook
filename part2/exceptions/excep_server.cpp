@@ -1,5 +1,6 @@
 // Apache Thrift User Defined Exception Server in C++
 
+#include "../../tools/example_port.h"
 #include "gen-cpp/TradeHistory.h"
 #include "gen-cpp/excep_types.h"
 #include <thrift/protocol/TBinaryProtocol.h>
@@ -28,7 +29,7 @@ public:
 };
 
 int main(int argc, char **argv) {
-  int port = 9090;
+  int port = lesson_port(9090);
 
   auto handler = make_shared<TradeHistoryHandler>();
   auto proc = make_shared<TradeHistoryProcessor>(handler);

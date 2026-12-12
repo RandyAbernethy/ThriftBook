@@ -6,7 +6,7 @@ import org.apache.thrift.protocol.TJSONProtocol;
 public class ThriftClient {
     public static void main(String[] args) 
             throws IOException, TException {
-        THttpClient trans = new THttpClient("http://localhost:8080/thrift-servlet/");
+        THttpClient trans = new THttpClient("http://localhost:" + System.getenv().getOrDefault("THRIFT_PORT", "8080") + "/thrift-servlet/");
         TJSONProtocol proto = new TJSONProtocol(trans);
         TradeHistory.Client client = new TradeHistory.Client(proto);
 

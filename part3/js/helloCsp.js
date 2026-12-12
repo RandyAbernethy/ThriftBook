@@ -1,5 +1,6 @@
 (function() {
-   var transport = new Thrift.TXHRTransport("http://localhost:9099/hello");
+   var rpcPort = new URLSearchParams(location.search).get("rpcPort") || "9099";
+   var transport = new Thrift.TXHRTransport("http://localhost:" + rpcPort + "/hello");
    var protocol  = new Thrift.TJSONProtocol(transport);
    var client    = new helloSvcClient(protocol);
 

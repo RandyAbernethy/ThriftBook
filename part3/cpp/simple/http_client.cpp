@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "gen-cpp/helloSvc.h"
 #include <thrift/transport/THttpClient.h>
 #include <thrift/protocol/TBinaryProtocol.h>
@@ -9,7 +10,7 @@ using namespace apache::thrift::protocol;
 using std::make_shared;
 
 int main() {
-    auto trans = make_shared<THttpClient>("localhost", 9090, "/");
+    auto trans = make_shared<THttpClient>("localhost", lesson_port(9090), "/");
     auto proto = make_shared<TBinaryProtocol>(trans);
     helloSvcClient client(proto);
 

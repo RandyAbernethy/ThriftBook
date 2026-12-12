@@ -10,7 +10,7 @@ import org.apache.thrift.transport.layered.TFramedTransport;
 public class FactoryServer {
 
   public static void main(String[] args) throws TTransportException {
-    TServerSocket trans_svr = new TServerSocket(9090);
+    TServerSocket trans_svr = new TServerSocket(Integer.parseInt(System.getenv().getOrDefault("THRIFT_PORT", "9090")));
     TProcessor proc = new Message.Processor<>(new MessageHandler());
     
     TServer server = new TThreadPoolServer(

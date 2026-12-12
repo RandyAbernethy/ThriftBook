@@ -7,7 +7,7 @@ var intId1 = null;
 var intId2 = null;
 
 //Connect to the server and setup a TradeHistory client
-var connection = Thrift.createConnection('localhost', 8585, {
+var connection = Thrift.createConnection('localhost', Number(process.env.THRIFT_PORT ?? 8585), {
   transport: Thrift.TFramedTransport,
   protocol: Thrift.TBinaryProtocol
 }).on('error', function(err) {

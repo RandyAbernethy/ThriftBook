@@ -10,5 +10,8 @@
     "jquery": "3.7.1",
     "node-int64": "0.4.0",
     "thrift": "0.25.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
   }
 }

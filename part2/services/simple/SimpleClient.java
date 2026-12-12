@@ -6,7 +6,7 @@ import org.apache.thrift.transport.TTransport;
 
 public class SimpleClient {
     public static void main(String[] args) throws TException {
-        TTransport trans = new TSocket("localhost", 9090);
+        TTransport trans = new TSocket("localhost", Integer.parseInt(System.getenv().getOrDefault("THRIFT_PORT", "9090")));
         TProtocol proto = new TBinaryProtocol(trans);
         SocialLookup.Iface client = new SocialLookup.Client(proto);
     

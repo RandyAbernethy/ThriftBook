@@ -2,8 +2,9 @@
 
 - `install-thrift.sh [prefix]` builds the pinned Thrift compiler and native
   libraries and installs the matching browser, Perl, and Haxe runtime sources.
-- `check.py` builds and runs the core examples. `make check` calls it from the
-  repository root.
+- `check.py` lists, builds, and verifies lessons. Run `make examples`,
+  `make check-example EXAMPLE=evolution`, or `make check-all` from the root.
+  `lesson_runner.py` starts and stops servers and assigns their check ports.
 - `build-image.sh [image]` builds the development image with Podman, refreshes
   the Trivy databases, and scans the image archive and the unpacked filesystem.
 - `thrift.lang` provides Thrift IDL highlighting for GtkSourceView editors.

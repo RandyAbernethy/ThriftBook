@@ -1,5 +1,6 @@
 # Apache Thrift Hello World Python Server
 
+import os
 import sys
 sys.path.append("gen-py")
 
@@ -16,7 +17,7 @@ class HelloHandler:
 
 handler = HelloHandler()
 proc = HelloSvc.Processor(handler)
-trans_svr = TSocket.TServerSocket(port=9090)
+trans_svr = TSocket.TServerSocket(port=int(os.getenv("THRIFT_PORT", "9090")))
 trans_fac = TTransport.TBufferedTransportFactory()
 proto_fac = TBinaryProtocol.TBinaryProtocolFactory()
 server = TServer.TSimpleServer(proc, trans_svr, trans_fac, proto_fac)

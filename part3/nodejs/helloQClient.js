@@ -2,7 +2,7 @@
 const thrift = require('thrift');
 const helloSvc = require('./gen-nodejs/helloSvc.js');
 
-const connection = thrift.createConnection('localhost', 8585, {
+const connection = thrift.createConnection('localhost', Number(process.env.THRIFT_PORT ?? 8585), {
   transport: thrift.TBufferedTransport,
   protocol: thrift.TBinaryProtocol
 });

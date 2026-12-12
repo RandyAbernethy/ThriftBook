@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import os
 import sys
 sys.path.append("gen-py")
 
@@ -23,7 +24,7 @@ class MessageHandler(Message.Iface):
 if __name__ == "__main__": 
     handler = MessageHandler()
     proc = Message.Processor(handler)
-    trans_svr = TSocket.TServerSocket(port=9090)
+    trans_svr = TSocket.TServerSocket(port=int(os.getenv("THRIFT_PORT", "9090")))
     
     trans_fac = TTransport.TFramedTransportFactory()
     proto_fac = TJSONProtocol.TJSONProtocolFactory()

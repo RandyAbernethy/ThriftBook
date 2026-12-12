@@ -1,3 +1,4 @@
+#include "../../../tools/example_port.h"
 #include "gen-cpp/nvi_types.h"
 #include "gen-cpp/NVITest.h"
 #include <thrift/server/TSimpleServer.h>
@@ -24,7 +25,7 @@ private:
 int main() {
     auto handler = make_shared<NVITestHandler>();
     auto proc = make_shared<NVITestProcessor>(handler);
-    auto svr_trans = make_shared<TServerSocket>(8585);
+    auto svr_trans = make_shared<TServerSocket>(lesson_port(8585));
     auto trans_fac = make_shared<TBufferedTransportFactory>();
     auto proto_fac = make_shared<TBinaryProtocolFactoryT<TBufferedTransport>>();
     TSimpleServer server(proc, svr_trans, trans_fac, proto_fac);

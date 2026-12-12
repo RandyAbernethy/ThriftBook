@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 import sys
 import pika
 
@@ -18,7 +19,7 @@ def callback(ch, method, properties, body):
             " @ " + str(tr.price) + " x " + str(tr.size))
 
 connection = pika.BlockingConnection(
-        pika.ConnectionParameters(host='localhost'))
+        pika.ConnectionParameters(host="localhost", port=int(os.getenv("THRIFT_PORT", "5672"))))
 channel = connection.channel()
 channel.queue_declare(queue='trade_reports')
 print('Waiting for trade reports...')

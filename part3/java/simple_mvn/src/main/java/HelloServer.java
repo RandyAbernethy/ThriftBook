@@ -17,7 +17,7 @@ public class HelloServer {
     }
 
     public static void main(String[] args) throws TTransportException {
-        TServerSocket trans_svr = new TServerSocket(9090);
+        TServerSocket trans_svr = new TServerSocket(Integer.parseInt(System.getenv().getOrDefault("THRIFT_PORT", "9090")));
         TProcessor proc = new helloSvc.Processor<>(new MessageHandler());
         TServer server =
                 new TSimpleServer(

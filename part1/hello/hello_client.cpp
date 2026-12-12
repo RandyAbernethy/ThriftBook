@@ -1,5 +1,6 @@
 // Apache Thrift Hello World C++ Client
 
+#include "../../tools/example_port.h"
 #include "gen-cpp/HelloSvc.h"
 #include <thrift/transport/TSocket.h>
 #include <thrift/transport/TBufferTransports.h>
@@ -17,7 +18,7 @@ using namespace apache::thrift::protocol;
 using std::make_shared;
 
 int main() {
-    auto trans_ep = make_shared<TSocket>("localhost", 9090);
+    auto trans_ep = make_shared<TSocket>("localhost", lesson_port(9090));
     auto trans_buf = make_shared<TBufferedTransport>(trans_ep);
     auto proto = make_shared<TBinaryProtocol>(trans_buf);
     HelloSvcClient client(proto);

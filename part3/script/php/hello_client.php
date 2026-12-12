@@ -7,7 +7,7 @@
       array_key_exists('hello_form', $_POST) && 
       $_POST['hello_form'] == "Submit") {
     try {
-      $trans_ep = new Thrift\Transport\TSocket('localhost', 9095);
+      $trans_ep = new Thrift\Transport\TSocket('localhost', (int) (getenv('THRIFT_PORT') ?: 9095));
       $trans_buf = new Thrift\Transport\TBufferedTransport($trans_ep);
       $proto = new Thrift\Protocol\TBinaryProtocol($trans_buf);
       $client = new helloSvcClient($proto);

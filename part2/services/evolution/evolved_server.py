@@ -1,3 +1,4 @@
+import os
 import sys
 sys.path.append('gen-py')
 
@@ -29,7 +30,7 @@ class SocialLookupHandler(SocialLookup.Iface):
                 if v[1] >= minUserCount and v[1] <= maxUserCount]
 
 if __name__ == "__main__": 
-    trans_svr = TSocket.TServerSocket(port=9090)
+    trans_svr = TSocket.TServerSocket(port=int(os.getenv("THRIFT_PORT", "9090")))
     proc = SocialLookup.Processor(SocialLookupHandler())
     server = TServer.TSimpleServer(proc, trans_svr)
     server.serve()

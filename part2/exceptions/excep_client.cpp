@@ -1,5 +1,6 @@
 // Apache Thrift User Defined Exception Client in C++
 
+#include "../../tools/example_port.h"
 #include "gen-cpp/TradeHistory.h"
 #include "gen-cpp/excep_types.h"
 #include <thrift/transport/TSocket.h>
@@ -15,7 +16,7 @@ using std::make_shared;
 
 int main(int argv, char * argc[]) {
     shared_ptr<TTransport> trans;
-    trans = make_shared<TSocket>("localhost", 9090);
+    trans = make_shared<TSocket>("localhost", lesson_port(9090));
     trans = make_shared<TBufferedTransport>(trans);
     auto proto = make_shared<TBinaryProtocol>(trans);
     TradeHistoryClient client(proto);

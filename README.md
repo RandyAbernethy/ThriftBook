@@ -9,6 +9,20 @@ Examples for [The Programmer’s Guide to Apache Thrift](https://www.manning.com
 
 ## Build and test
 
+From the repository root on Linux or WSL, use these commands to find, build,
+and verify a lesson.
+
+```sh
+make examples
+make build-example EXAMPLE=evolution
+make check-example EXAMPLE=evolution
+```
+
+The lesson's README identifies the source IDL and explains how to run the
+programs manually. Named checks start and stop their own servers, select
+available ports, and assert the documented response or error. To choose a port
+for a manual TCP run, set the same `THRIFT_PORT` for both programs.
+
 On Linux or WSL with Podman and Trivy installed, build the development image and
 run the core suite.
 
@@ -40,11 +54,19 @@ python -m pip install -r requirements.txt
 make check
 ```
 
-`make check` builds the native examples, runs the Maven tests, builds the Ant
-examples, generates bindings and checks all IDL files, and runs local
-client/server and serialization checks. It uses loopback ports 8080, 8585, and
-9090. Use `python3 tools/check.py --skip-build` to reuse existing outputs.
+`make check` builds the native and Java examples, checks the IDL files, and runs
+the core lessons. `make check-all` also runs the Go, Rust, and extended lessons.
+To reuse build outputs for one lesson, run
+`python3 tools/check.py --example evolution --skip-build`.
 For a Windows compiler, see [Apache’s release downloads](https://thrift.apache.org/download).
+
+The [GitHub Actions workflow](.github/workflows/examples.yml) runs
+`make check-all` on pushes and pull requests using a standard Ubuntu runner.
+Standard runners are free for public repositories. See the workflow for exact
+Ubuntu packages and toolchain setup, including the [browser](part3/js/README.md),
+[scripting](part3/script/README.md), [web service](part3/ws/rest/README.md), and
+[RabbitMQ](part3/mq/README.md) dependencies. For local servlet checks, set
+`CATALINA_HOME` to a Tomcat 10.1 installation.
 
 Individual C++ and Java builds still run from the example directory using
 `make` or `ant`. Maven modules also build individually with `mvn verify`.

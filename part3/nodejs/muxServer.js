@@ -25,7 +25,7 @@ var serverOptions = {
   protocol: thrift.TBinaryProtocol,
   transport: thrift.TBufferedTransport
 }
-var port = 8585;
+var port = Number(process.env.THRIFT_PORT ?? 8585);
 
 thrift.createMultiplexServer(processor, serverOptions)
   .on('error', function(error) { console.log(error); })

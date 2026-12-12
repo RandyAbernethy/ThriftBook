@@ -14,6 +14,7 @@ public class TradeReader {
     public static void main(String[] args) throws Exception {
         ConnectionFactory factory = new ConnectionFactory();
         factory.setHost("localhost");
+        factory.setPort(Integer.parseInt(System.getenv().getOrDefault("THRIFT_PORT", "5672")));
         CountDownLatch stopped = new CountDownLatch(1);
 
         try (Connection connection = factory.newConnection();

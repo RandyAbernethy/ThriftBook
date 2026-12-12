@@ -1,3 +1,4 @@
+import os
 import sys
 sys.path.append('gen-py')
 
@@ -12,7 +13,7 @@ class HelloSvcHandler:
 
 processor = helloSvc.Processor(HelloSvcHandler())
 protoFactory = TJSONProtocol.TJSONProtocolFactory()
-port = 9090
+port = int(os.getenv("THRIFT_PORT", "9090"))
 server = THttpServer.THttpServer(processor, ("localhost", port), protoFactory)
 print(f"Python server running on port {port}")
 server.serve()

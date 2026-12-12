@@ -1,5 +1,6 @@
 // Apache Thrift Server Transport in C++ 
 
+#include "../../../tools/example_port.h"
 #include <thrift/transport/TServerSocket.h>
 #include <string>
 #include <iostream>
@@ -14,7 +15,7 @@ int main()
     const std::string stop_cmd("STOP");
     const int buf_size = 1024*8;
     char buf[buf_size] = "";
-    auto port = 9090;
+    auto port = lesson_port(9090);
 
     std::unique_ptr<TServerTransport> acceptor(new TServerSocket(port));
     acceptor->listen();

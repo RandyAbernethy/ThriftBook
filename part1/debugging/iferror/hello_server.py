@@ -1,3 +1,4 @@
+import os
 import logging
 import sys
 sys.path.append("gen-py")
@@ -18,7 +19,7 @@ if __name__ == "__main__":
     logging.basicConfig()
     handler = HelloHandler()
     proc = HelloSvc.Processor(handler)
-    trans_ep = TSocket.TServerSocket(port=9090)
+    trans_ep = TSocket.TServerSocket(port=int(os.getenv("THRIFT_PORT", "9090")))
     trans_fac = TTransport.TBufferedTransportFactory()
     proto_fac = TJSONProtocol.TJSONProtocolFactory()
     server = TProcessPoolServer.TProcessPoolServer(proc, trans_ep, trans_fac, proto_fac)

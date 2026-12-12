@@ -16,10 +16,10 @@ public class ThriftServer {
         TradeHistory.Processor proc = 
             new TradeHistory.Processor(new TradeHistoryHandler());
         TServerSocket trans_svr = 
-            new TServerSocket(9090);
+            new TServerSocket(Integer.parseInt(System.getenv().getOrDefault("THRIFT_PORT", "9090")));
         TThreadPoolServer server = 
             new TThreadPoolServer(new TThreadPoolServer.Args(trans_svr).processor(proc));
-        System.out.println("[Server] listening of port 9090");
+        System.out.println("[Server] listening of port " + System.getenv().getOrDefault("THRIFT_PORT", "9090"));
         server.serve();
     }
 }

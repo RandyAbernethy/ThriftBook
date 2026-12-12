@@ -22,7 +22,7 @@ internal static class HelloServer
 
     public static async Task RunAsync(CancellationToken cancellationToken)
     {
-        const int port = 8585;
+        int port = int.Parse(Environment.GetEnvironmentVariable("THRIFT_PORT") ?? "8585");
         var transport = new TServerSocketTransport(
             new TcpListener(IPAddress.Loopback, port), new TConfiguration());
         var processor = new helloSvc.AsyncProcessor(new Handler());

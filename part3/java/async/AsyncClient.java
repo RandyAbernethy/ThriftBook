@@ -44,7 +44,7 @@ public class AsyncClient {
     public static void main(String[] args) 
             throws IOException, InterruptedException, TException {
         //Async client and I/O stack setup
-        TNonblockingSocket trans_ep = new TNonblockingSocket("localhost", 9090);
+        TNonblockingSocket trans_ep = new TNonblockingSocket("localhost", Integer.parseInt(System.getenv().getOrDefault("THRIFT_PORT", "9090")));
         TAsyncClientManager client_man = new TAsyncClientManager();
         TradeReporting.TradeHistory.AsyncClient client = 
             new TradeReporting.TradeHistory.AsyncClient(new TBinaryProtocol.Factory(),

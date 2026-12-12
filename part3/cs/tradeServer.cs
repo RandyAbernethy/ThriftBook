@@ -119,7 +119,8 @@ internal static class TradeServer
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var feed = new TradeFeed();
         var transport = new TNamedPipeServerTransport(
-            "TradeStream", new TConfiguration(), NamedPipeServerFlags.OnlyLocalClients, 4);
+            Environment.GetEnvironmentVariable("THRIFT_PIPE") ?? "TradeStream",
+            new TConfiguration(), NamedPipeServerFlags.OnlyLocalClients, 4);
         var server = new TThreadPoolAsyncServer(
             feed, transport, new TTransportFactory(), new TCompactProtocol.Factory());
         server.SetEventHandler(feed);

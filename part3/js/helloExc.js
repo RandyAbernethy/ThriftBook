@@ -28,7 +28,7 @@ var serverOpt = {
 }
 
 var server = thrift.createWebServer(serverOpt);
-var port = 9099;
+var port = Number(process.env.THRIFT_PORT ?? 9099);
 server.listen(port);
 console.log("Http/Thrift Server running on port: " + port);
 console.log("Serving files from: " + __dirname);
