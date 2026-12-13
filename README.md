@@ -8,7 +8,8 @@ Examples for [The Programmer’s Guide to Apache Thrift](https://www.manning.com
 - [Part I](part1) introduces Thrift, its architecture, and debugging.
 - [Part II](part2) builds up transports, protocols, IDL, types, services, and servers.
 - [Part III](part3) covers the language libraries, web services, and messaging.
-- [Part IV](part4/TConfiguration/README.md) shows how to configure and test decoding limits.
+- [Part IV](part4) covers [decoding limits](part4/TConfiguration/README.md) and
+  [quantum-safe mutual TLS](part4/mtls/README.md).
 - [Tools](tools) includes the development scripts and Thrift IDL highlighting.
 
 Start with the [cross-language Hello lesson](part1/hello/README.md) to generate

@@ -1,0 +1,10 @@
+[package]
+name = "thriftbook-mtls"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[dependencies]
+openssl = "0.10.82"
+thrift = "=0.25.0"

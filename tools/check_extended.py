@@ -10,6 +10,7 @@ import signal
 import tempfile
 import xml.etree.ElementTree as ET
 
+from check_mtls import build_mtls, check_mtls
 from check_tconfiguration import build_tconfiguration, check_tconfiguration
 from lesson_runner import PYTHON, ROOT, available_port, build, check, listening, running, server, wait_for
 
@@ -281,4 +282,5 @@ EXTENDED = {
     "thrift-servlet": (THRIFT_SERVLET, build_maven, check_thrift_servlet),
     "rabbitmq": ("part3/mq", build_rabbitmq, check_rabbitmq),
     "tconfiguration": ("part4/TConfiguration", build_tconfiguration, check_tconfiguration),
+    "mtls": ("part4/mtls", build_mtls, check_mtls),
 }

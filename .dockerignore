@@ -4,6 +4,8 @@
 .codex
 .venv
 .thrift
+part4/mtls/.openssl
+part4/mtls/certs
 **/gen-*
 **/node_modules
 **/vendor

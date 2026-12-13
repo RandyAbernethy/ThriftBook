@@ -1,0 +1,3 @@
+[env]
+OPENSSL_DIR = { value = ".openssl", relative = true }
+OPENSSL_STATIC = "1"
