@@ -44,6 +44,7 @@ jobs:
         with:
           version: '0.13.15'
           python-version: '3.12'
+          checksum: '0bfe1e1319fcf977189b2cae1e39de6525f9412714a580b5c6d209d03e7dceab' # uv-x86_64-unknown-linux-gnu.tar.gz
           require-checksums: true
           enable-cache: true
 
