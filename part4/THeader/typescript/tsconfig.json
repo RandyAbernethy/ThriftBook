@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "strict": true,
+    "allowJs": true,
+    "skipLibCheck": true,
+    "outDir": "target"
+  },
+  "include": ["*.ts", "gen-nodejs/*.js"]
+}
