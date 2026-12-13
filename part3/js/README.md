@@ -1,30 +1,45 @@
 # Browser JavaScript examples
 
 The [Hello](hello.thrift) and [declared exception](helloExc.thrift) IDLs use
-Thrift JSON over HTTP or WebSockets. The named check exercises the pages in
-Chromium and expects `Hello Ginger` or the declared `No name` error.
+Thrift JSON over HTTP or WebSockets.
+
+## Prerequisites
+
+Follow the [Node.js setup](../nodejs/README.md#ubuntu-2404-setup). The browser
+needs the JavaScript Thrift runtime installed by the shared Thrift setup. Run
+the shell setup in the terminal where you generate the bindings so that
+`THRIFT_SHARE` points to the runtime files.
+
+## Run it yourself
+
+### Terminal 1 — Generate the server and browser bindings and start the server
+
+From the repository root, run
 
 ```sh
 npm --prefix part3 ci
-npm --prefix part3 exec -- playwright install --with-deps chromium
-make check-example EXAMPLE=browser
-```
-
-From the repository root, install the locked npm dependencies and generate the
-browser and Node.js bindings. Set `THRIFT_SHARE` if you installed Thrift outside
-`/usr/local`.
-
-```sh
-npm --prefix part3 ci
-npm --prefix part3 run build
 cd part3/js
+thrift --gen js:node hello.thrift
+thrift --gen js:node helloExc.thrift
+thrift --gen js hello.thrift
+thrift --gen js helloExc.thrift
+mkdir -p gen-js/jquery
+thrift --gen js:jquery -out gen-js/jquery helloExc.thrift
+cp "${THRIFT_SHARE:-/usr/local/share/thrift}/thrift.js" gen-js/
+cp ../node_modules/jquery/dist/jquery.min.js gen-js/
+node hello.js
 ```
 
-Start `node hello.js`, then open [hello.html](http://localhost:9090/hello.html),
+### Browser — Run the client
+
+Open [hello.html](http://localhost:9090/hello.html),
 [helloAsync.html](http://localhost:9090/helloAsync.html), or
-[hellows.html](http://localhost:9090/hellows.html). Enter a name and select
-**Get Message**. The pages exercise synchronous XHR, asynchronous XHR, and a
-WebSocket, respectively.
+[hellows.html](http://localhost:9090/hellows.html). Enter `Ginger` and
+select **Get Message**. Each page displays `Hello Ginger`. The pages
+exercise synchronous XHR, asynchronous XHR, and a WebSocket, respectively.
+Use the browser’s Network tab to see the HTTP requests and WebSocket frames.
+
+### Other browser examples
 
 - **Declared exceptions and jQuery.** Start `node helloExc.js` and open
   [helloExc.html](http://localhost:9099/helloExc.html) or
@@ -51,3 +66,13 @@ WebSocket, respectively.
 
   Open [hello.html over TLS](https://localhost:9099/hello.html) in a browser
   configured to trust your local certificate.
+
+## Automated verification
+
+From the repository root, run
+
+```sh
+npm --prefix part3 ci
+npm --prefix part3 exec -- playwright install --with-deps chromium
+make check-example EXAMPLE=browser
+```

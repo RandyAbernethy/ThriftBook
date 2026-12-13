@@ -8,7 +8,62 @@ Examples for [The Programmer’s Guide to Apache Thrift](https://www.manning.com
 - [Part I](part1) introduces Thrift, its architecture, and debugging.
 - [Part II](part2) builds up transports, protocols, IDL, types, services, and servers.
 - [Part III](part3) covers the language libraries, web services, and messaging.
+- [Part IV](part4/TConfiguration/README.md) shows how to configure and test decoding limits.
 - [Tools](tools) includes the development scripts and Thrift IDL highlighting.
+
+Start with the [cross-language Hello lesson](part1/hello/README.md) to generate
+bindings, run a Python server, and call it from another terminal. Each lesson
+has its own manual commands and expected output. Open each new Bash terminal
+in the repository root unless the lesson says otherwise.
+
+## Ubuntu 24.04 toolchains
+
+Use the [shared Thrift setup](#install-apache-thrift-on-ubuntu-2404), then follow
+the guide for the language you want to run.
+
+- [C and C++](part3/cpp/README.md)
+- [Java, Maven, Ant, and Tomcat](part3/java/README.md)
+- [Go](part3/go/README.md) and [Rust](part3/rust/README.md)
+- [Node.js and browser JavaScript](part3/nodejs/README.md#ubuntu-2404-setup)
+- [.NET](part3/cs/README.md#ubuntu-2404-setup)
+- [Python, PHP, Perl, Ruby, and Haxe](part3/script/README.md)
+- [RabbitMQ](part3/mq/README.md#ubuntu-2404-setup)
+
+## Install Apache Thrift on Ubuntu 24.04
+
+Install the packages used by the pinned Thrift compiler and native runtime build.
+
+```sh
+sudo apt update
+sudo apt install ca-certificates curl git build-essential cmake bison flex \
+  pkg-config libboost-dev libevent-dev libglib2.0-dev libssl-dev zlib1g-dev
+```
+
+If you need a checkout, run `git clone https://github.com/RandyAbernethy/ThriftBook.git`
+and `cd ThriftBook`.
+
+From the repository root, build and install the compiler and runtime files in
+`.thrift`. The installer verifies the SHA-256 of the Apache source release.
+
+```sh
+bash tools/install-thrift.sh "$PWD/.thrift"
+```
+
+Run these exports from the repository root in each terminal where you will
+build or run a lesson. Set them before changing into the lesson directory.
+
+```sh
+export PATH="$PWD/.thrift/bin:$PATH"
+export CPPFLAGS="-I$PWD/.thrift/include"
+export LDFLAGS="-L$PWD/.thrift/lib"
+export LD_LIBRARY_PATH="$PWD/.thrift/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export THRIFT_SHARE="$PWD/.thrift/share/thrift"
+thrift --version
+```
+
+The compiler reports `Thrift version 0.25.0`. The native lessons use the
+headers and libraries under `.thrift`. The browser, Perl, and Haxe lessons
+use runtime sources under `THRIFT_SHARE`.
 
 ## Build and test
 
@@ -21,10 +76,15 @@ make build-example EXAMPLE=evolution
 make check-example EXAMPLE=evolution
 ```
 
-The lesson's README identifies the source IDL and explains how to run the
-programs manually. Named checks start and stop their own servers, select
-available ports, and assert the documented response or error. To choose a port
-for a manual TCP run, set the same `THRIFT_PORT` for both programs.
+Named checks start and stop their own servers, select available ports, and
+assert the documented response or error. The checks use the shared
+[uv environment](part3/script/python/README.md) for their Python runner.
+For a manual TCP run, set `THRIFT_PORT` in both terminals when the lesson
+supports it. To try a pair
+across machines or containers, make the server listen on a reachable interface
+and set the client to that server's address. Some lessons show those addresses
+as literals in the sources. The [sniffing lesson](part1/debugging/sniffing/README.md)
+shows how to capture request and response traffic on the loopback interface.
 
 On Linux or WSL with Podman and Trivy installed, build the development image and
 run the core suite.
@@ -34,26 +94,17 @@ make check-image
 podman run --rm localhost/thrift-book:0.25.0 make check
 ```
 
-The image contains the compiler, C and C++ libraries, JDK 21, Maven, Ant, and
-Python 3. The build verifies downloaded release checksums and sets the image’s
-OCI creation time from the actual build start. The image check requires zero
-HIGH or CRITICAL findings in both the image and its unpacked filesystem.
+The image contains the compiler, C and C++ libraries, JDK 21, Maven, Ant,
+Python 3, and uv. The build verifies downloaded release checksums and sets
+the image’s OCI creation time from the actual build start. The image check
+requires zero HIGH or CRITICAL findings in both the image and its unpacked
+filesystem.
 
-For a native build, install a C++17 compiler, GNU Make 4.3 or later, CMake,
-Bison, Flex, pkg-config, and the development packages for Boost, GLib, libevent,
-OpenSSL, and zlib. Install JDK 21, Maven 3.10, Ant 1.10, and Python 3 with `venv` support.
-Run these commands from the repository root.
+For the core native checks, follow the [Thrift](#install-apache-thrift-on-ubuntu-2404),
+[Java](part3/java/README.md), and [Python](part3/script/python/README.md) setup
+guides. Then run from the repository root.
 
 ```sh
-bash tools/install-thrift.sh "$PWD/.thrift"
-export PATH="$PWD/.thrift/bin:$PATH"
-export CPPFLAGS="-I$PWD/.thrift/include"
-export LDFLAGS="-L$PWD/.thrift/lib"
-export LD_LIBRARY_PATH="$PWD/.thrift/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-export THRIFT_SHARE="$PWD/.thrift/share/thrift"
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
 make check
 ```
 
@@ -61,7 +112,7 @@ make check
 the core lessons. `make check-all` also runs the Go, Rust, HTTP interoperability,
 and extended lessons.
 To reuse build outputs for one lesson, run
-`python3 tools/check.py --example evolution --skip-build`.
+`uv run --locked tools/check.py --example evolution --skip-build`.
 For a Windows compiler, see [Apache’s release downloads](https://thrift.apache.org/download).
 
 The [GitHub Actions workflow](.github/workflows/examples.yml) runs
@@ -72,14 +123,17 @@ Ubuntu packages and toolchain setup, including the [browser](part3/js/README.md)
 [RabbitMQ](part3/mq/README.md) dependencies. For local servlet checks, set
 `CATALINA_HOME` to a Tomcat 10.1 installation.
 
+Some named checks exercise every language variant of a lesson. Install the
+toolchains for those variants before running the automated check.
+
 Individual C++ and Java builds still run from the example directory using
 `make` or `ant`. Maven modules also build individually with `mvn verify`.
 Generate Python bindings with `thrift --gen py <file>.thrift` before running a
 Python client or server that uses that IDL.
 
 For a first cross-language run, open two terminals in `part1/hello`. In one, run
-`thrift --gen py hello.thrift` followed by `python3 hello_server.py`. In the
-other, run `make && ./client`, `python3 hello_client.py`, or `ant run`.
+`thrift --gen py hello.thrift` followed by `uv run hello_server.py`. In the
+other, run `make && ./client`, `uv run hello_client.py`, or `ant run`.
 
 ## Part III examples
 
@@ -127,7 +181,7 @@ Each pair uses the same port as some of the other pairs.
   periodically until you stop it.
 - `node httpServer.js` with `node httpClient.js`. You can also generate the
   Python binding with `thrift --gen py hello.thrift` and run
-  `python3 httpServer.py` as the server.
+  `uv run httpServer.py` as the server.
 
 See [the browser examples](part3/js/README.md) for XHR, WebSockets, TLS, CORS,
 and CSP.
@@ -151,7 +205,7 @@ named-pipe service. `trade-client` defaults to 100 polls.
 
 These clients can share the Python Hello server. From
 `part3/script/python/simple`, run `thrift --gen py hello.thrift`, then
-`python3 hello_server.py 9095`.
+`uv run hello_server.py 9095`.
 
 - **PHP.** Follow the [PHP example instructions](part3/script/php/README.md).
 - **Perl.** Install `Bit::Vector` and `Class::Accessor`. In
@@ -187,7 +241,7 @@ benchmark loops when called without an argument. The standalone REST server and
 REST servlet both use the `/rest-server` path on port 8080, so use one at a time.
 
 For messaging, start RabbitMQ on localhost port 5672. In `part3/mq`, run
-`thrift --gen py trade_report.thrift`. Start either `python3 -u QuoteMon.py` in
+`thrift --gen py trade_report.thrift`. Start either `uv run python -u QuoteMon.py` in
 that directory or `mvn exec:java` in its built `trade_reader` module. Run
-`python3 -u QuoteGen.py` from `part3/mq` in a second terminal. The consumer
+`uv run python -u QuoteGen.py` from `part3/mq` in a second terminal. The consumer
 prints market quotes received from the broker.

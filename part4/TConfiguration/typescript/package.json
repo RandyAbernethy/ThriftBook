@@ -1,0 +1,16 @@
+{
+  "name": "thriftbook-decoding-limits",
+  "private": true,
+  "scripts": {
+    "build": "tsc --project tsconfig.json"
+  },
+  "dependencies": {
+    "node-int64": "0.4.0",
+    "thrift": "0.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/thrift": "0.10.17",
+    "typescript": "5.9.3"
+  }
+}

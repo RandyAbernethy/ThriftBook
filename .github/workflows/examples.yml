@@ -40,13 +40,19 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: '10.0.x'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.10'
+          python-version: '3.12'
+          require-checksums: true
+          enable-cache: true
 
       - name: Install native and scripting prerequisites
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             ant bison build-essential cmake flex libboost-dev libevent-dev libglib2.0-dev \
-            libssl-dev pkg-config python3-venv zlib1g-dev \
+            libssl-dev pkg-config zlib1g-dev \
             composer php-cli php-mbstring unzip libbit-vector-perl libclass-accessor-perl \
             ruby ruby-dev haxe neko rabbitmq-server
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
@@ -58,9 +64,8 @@ jobs:
         run: |
           prefix="$RUNNER_TEMP/thrift"
           bash tools/install-thrift.sh "$prefix"
-          python3 -m venv "$RUNNER_TEMP/thriftbook-python"
-          "$RUNNER_TEMP/thriftbook-python/bin/python" -m pip install -r requirements.txt
-          printf '%s\n' "$prefix/bin" "$RUNNER_TEMP/thriftbook-python/bin" >> "$GITHUB_PATH"
+          uv sync --locked
+          printf '%s\n' "$prefix/bin" >> "$GITHUB_PATH"
           {
             echo "CPPFLAGS=-I$prefix/include"
             echo "LDFLAGS=-L$prefix/lib"

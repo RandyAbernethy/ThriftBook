@@ -1,16 +1,61 @@
 # Thrift messages over RabbitMQ
 
-Compact protocol in AMQP message bodies.
+Compact protocol in AMQP message bodies. The Python producer and consumer
+use [trade_report.thrift](trade_report.thrift), and the Java consumer
+[uses the same contract](trade_reader/src/main/thrift/trade_report.thrift).
 
-The source IDLs are [trade_report.thrift](trade_report.thrift), [trade_report.thrift](trade_reader/src/main/thrift/trade_report.thrift).
+## Ubuntu 24.04 setup
 
-From the repository root with the [toolchain](../../README.md#build-and-test) installed, run
+Follow the [Python setup](../script/python/README.md) for the Thrift and
+Pika runtimes. Install the local message broker and check that it is ready.
+
+```sh
+sudo apt update
+sudo apt install rabbitmq-server
+sudo systemctl start rabbitmq-server
+sudo rabbitmq-diagnostics -q ping
+```
+
+The broker listens on port 5672. The example uses the local RabbitMQ guest account.
+
+## Run it yourself
+
+### Terminal 1 — Generate the bindings and start the consumer
+
+```sh
+cd part3/mq
+thrift --gen py trade_report.thrift
+uv run python -u QuoteMon.py
+```
+
+### Terminal 2 — Publish one message
+
+```sh
+cd part3/mq
+uv run QuoteGen.py 1
+```
+
+The producer prints `Sent trade for MSFT`, and the consumer decodes
+`[1] MSFT @ 25.5 x 500`. Stop the consumer with Ctrl+C.
+
+### Try the Java consumer
+
+Follow the [Java setup](../java/README.md). With the Python consumer
+stopped, run these from the repository root in Terminal 1.
+
+```sh
+cd part3/mq/trade_reader
+mvn generate-sources
+mvn package
+mvn exec:java
+```
+
+Publish again from Terminal 2. Run one consumer at a time so you can see which process receives the message.
+
+## Automated verification
+
+From the repository root, run
 
 ```sh
 make check-example EXAMPLE=rabbitmq
 ```
-
-In both readers the first published trade decodes to `[1] MSFT @ 25.5 x 500`.
-
-To run the programs yourself, first use `make build-example EXAMPLE=rabbitmq` from the root.
-From this directory, with RabbitMQ running, start `python3 -u QuoteMon.py` or `mvn -f trade_reader/pom.xml exec:java`. In another terminal run `python3 QuoteGen.py 1`. The named check starts a temporary broker using `rabbitmq-server`.

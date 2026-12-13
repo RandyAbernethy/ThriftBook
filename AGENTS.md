@@ -10,6 +10,8 @@
   Preserve deliberately failing examples and assert their documented error.
   For new TCP lessons, honor `THRIFT_PORT` in both client and server and keep the
   book's port as the manual default. Keep servers scoped to the check.
+- Run Python lessons with `uv run` from their example directories. Keep the
+  shared Python dependencies in `pyproject.toml` and `uv.lock`.
 - `make check` covers the core examples. `make check-all` runs the same checks as
   GitHub Actions, including the additional language and service lessons.
 

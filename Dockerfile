@@ -15,7 +15,7 @@ LABEL org.opencontainers.image.title="ThriftBook development environment" \
 RUN apk upgrade --no-cache \
     && apk add --no-cache \
         bash ca-certificates curl g++ glib-dev libevent-dev linux-headers make \
-        openjdk21-jdk openssl-dev pkgconf python3 zlib-dev
+        openjdk21-jdk openssl-dev pkgconf python3 uv zlib-dev
 
 RUN curl -fsSL --retry 3 \
         https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.3/apache-maven-3.10.3-bin.tar.gz \
@@ -35,15 +35,15 @@ RUN curl -fsSL --retry 3 \
     && rm /tmp/ant.tar.gz
 COPY --from=thrift-build /usr/local/ /usr/local/
 
-ENV PATH="/opt/thriftbook-python/bin:/opt/apache-maven-3.10.3/bin:/opt/apache-ant-1.10.18/bin:${PATH}"
-COPY requirements.txt /tmp/requirements.txt
-RUN apk add --no-cache --virtual .python-install py3-pip \
-    && /usr/bin/python3 -m venv --without-pip /opt/thriftbook-python \
-    && /usr/bin/python3 -m pip --python /opt/thriftbook-python/bin/python \
-        install --no-cache-dir -r /tmp/requirements.txt \
-    && apk del .python-install \
-    && rm /tmp/requirements.txt
-
 WORKDIR /ThriftBook
-COPY . .
+ENV PATH="/ThriftBook/.venv/bin:/opt/apache-maven-3.10.3/bin:/opt/apache-ant-1.10.18/bin:${PATH}"
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-cache --python /usr/bin/python3
+
+COPY AGENTS.md LICENSE Makefile README.md pom.xml ./
+COPY part1/ part1/
+COPY part2/ part2/
+COPY part3/ part3/
+COPY part4/ part4/
+COPY tools/ tools/
 CMD ["/bin/bash"]

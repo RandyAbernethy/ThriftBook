@@ -10,6 +10,7 @@ import signal
 import tempfile
 import xml.etree.ElementTree as ET
 
+from check_tconfiguration import build_tconfiguration, check_tconfiguration
 from lesson_runner import PYTHON, ROOT, available_port, build, check, listening, running, server, wait_for
 
 PYTHON_HELLO = "part3/script/python/simple"
@@ -279,4 +280,5 @@ EXTENDED = {
     "soap": (SOAP, build_soap, check_soap),
     "thrift-servlet": (THRIFT_SERVLET, build_maven, check_thrift_servlet),
     "rabbitmq": ("part3/mq", build_rabbitmq, check_rabbitmq),
+    "tconfiguration": ("part4/TConfiguration", build_tconfiguration, check_tconfiguration),
 }

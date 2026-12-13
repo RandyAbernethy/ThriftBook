@@ -4,13 +4,27 @@ Binary protocol over a memory transport.
 
 The source IDL is [simple_udt.thrift](simple_udt.thrift).
 
-From the repository root with the [toolchain](../../../README.md#build-and-test) installed, run
+## Prerequisites
+
+Follow the Ubuntu 24.04 setup for [C and C++](../../../part3/cpp/README.md).
+
+## Run it yourself
+
+### Build and run
+
+```sh
+cd part2/types/simple
+thrift --gen cpp simple_udt.thrift
+make udt
+./udt
+```
+
+The program prints `Read  Position` followed by the decoded fields.
+
+## Automated verification
+
+From the repository root, run
 
 ```sh
 make check-example EXAMPLE=types-simple
 ```
-
-The program prints `Read  Position` and the decoded fields.
-
-To run the programs yourself, first use `make build-example EXAMPLE=types-simple` from the root.
-From this directory, run `./udt`.

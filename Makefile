@@ -1,8 +1,9 @@
 .PHONY: check check-all examples build-example check-example check-go-rust check-http check-extended check-image
 export EXAMPLE
+CHECK = uv run --locked tools/check.py
 
 check:
-	python3 tools/check.py
+	$(CHECK)
 
 check-all:
 	$(MAKE) check
@@ -11,22 +12,22 @@ check-all:
 	$(MAKE) check-extended
 
 examples:
-	python3 tools/check.py --list
+	$(CHECK) --list
 
 build-example:
-	python3 tools/check.py --example "$$EXAMPLE" --build-only
+	$(CHECK) --example "$$EXAMPLE" --build-only
 
 check-example:
-	python3 tools/check.py --example "$$EXAMPLE"
+	$(CHECK) --example "$$EXAMPLE"
 
 check-go-rust:
-	python3 tools/check.py --go-rust
+	$(CHECK) --go-rust
 
 check-http:
-	python3 tools/check.py --http
+	$(CHECK) --http
 
 check-extended:
-	python3 tools/check.py --extended
+	$(CHECK) --extended
 
 check-image:
 	bash tools/build-image.sh

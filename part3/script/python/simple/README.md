@@ -4,13 +4,35 @@ Binary protocol over buffered TCP.
 
 The source IDL is [hello.thrift](hello.thrift).
 
-From the repository root with the [toolchain](../../../../README.md#build-and-test) installed, run
+## Prerequisites
+
+Follow the Ubuntu 24.04 setup for [Python](../README.md).
+
+## Run it yourself
+
+### Terminal 1 — Generate the bindings and run the server
+
+```sh
+cd part3/script/python/simple
+thrift --gen py hello.thrift
+uv run hello_server.py
+```
+
+### Terminal 2 — Run the client
+
+```sh
+cd part3/script/python/simple
+uv run hello_client.py
+```
+
+The client prints `Hello world`. Both scripts import the generated
+`gen-py/` modules. Keep the server listening on port 9090 for local clients
+or pass the port as the first argument to both scripts.
+
+## Automated verification
+
+From the repository root, run
 
 ```sh
 make check-example EXAMPLE=python
 ```
-
-The client prints `Hello world`.
-
-To run the programs yourself, first use `make build-example EXAMPLE=python` from the root.
-From this directory, run `python3 hello_server.py` and `python3 hello_client.py` in separate terminals.

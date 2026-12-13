@@ -1,16 +1,49 @@
 # Ruby Hello
 
-Binary protocol over buffered TCP.
+Binary protocol over buffered TCP. The source IDL is
+[hello.thrift](../hello.thrift).
 
-The source IDL is [hello.thrift](../hello.thrift).
+## Ubuntu 24.04 setup
 
-From the repository root with the [toolchain](../../../README.md#build-and-test) installed, run
+Follow the [Apache Thrift setup](../../../README.md#install-apache-thrift-on-ubuntu-2404)
+for the compiler. Install Ruby, the development headers for the native
+extension, and the matching Thrift gem.
+
+```sh
+sudo apt update
+sudo apt install ruby ruby-dev build-essential
+gem install --user-install thrift -v 0.25.0 --no-document
+ruby --version
+ruby -rthrift -e 'puts "Thrift runtime available"'
+```
+
+## Run it yourself
+
+### Terminal 1 — Generate the bindings and run the server
+
+```sh
+cd part3/script/ruby
+thrift --gen rb ../hello.thrift
+ruby hello_server.rb
+```
+
+### Terminal 2 — Run the two clients
+
+```sh
+cd part3/script/ruby
+ruby hello_client.rb
+ruby hello_client_acc.rb 1
+```
+
+The ordinary client prints a Hello reply. The accelerated client makes
+one request and reports elapsed time. Both connect on port 9095. Stop
+the server with Ctrl+C.
+
+## Automated verification
+
+Follow the [Python setup](../python/README.md) for the cross-language
+check. From the repository root, run
 
 ```sh
 make check-example EXAMPLE=ruby
 ```
-
-The client prints a Hello reply. The accelerated client reports the elapsed time.
-
-To run the programs yourself, first use `make build-example EXAMPLE=ruby` from the root.
-From this directory, install `gem install thrift -v 0.25.0`. Run `ruby hello_server.rb` and `ruby hello_client.rb` in separate terminals. Try `ruby hello_client_acc.rb 1` for the accelerated client.

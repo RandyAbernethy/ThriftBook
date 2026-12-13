@@ -2,13 +2,28 @@
 
 Binary operations over a memory buffer.
 
-From the repository root with the [toolchain](../../../README.md#build-and-test) installed, run
+## Prerequisites
+
+Follow the Ubuntu 24.04 setup for [C and C++](../../../part3/cpp/README.md).
+
+## Run it yourself
+
+### Build and run
+
+```sh
+cd part2/transports/borrow
+make borrow
+./borrow
+```
+
+The program writes and reads fields directly through the transport and Binary protocol.
+
+The output includes the decoded `Trade(...)`.
+
+## Automated verification
+
+From the repository root, run
 
 ```sh
 make check-example EXAMPLE=transport-borrow
 ```
-
-The program prints the decoded `Trade(...)`.
-
-To run the programs yourself, first use `make build-example EXAMPLE=transport-borrow` from the root.
-From this directory, run `./borrow`.
